@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Nguyên lý Hệ điều hành — Ôn thi Vấn đáp</title>
+  <title>index</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -36,6 +36,19 @@
     /* Subtle custom scrollbar for tables */
     .tbl-scroll::-webkit-scrollbar { height: 6px; }
     .tbl-scroll::-webkit-scrollbar-thumb { background: rgba(148, 163, 184, 0.5); border-radius: 999px; }
+    /* Mind Map Tree Connectors */
+    .mm-branch { position: relative; padding-left: 1.25rem; }
+    .mm-branch::before {
+      content: ''; position: absolute; left: 0.45rem; top: 0; bottom: 0;
+      width: 2px; background: #cbd5e1;
+    }
+    .dark .mm-branch::before { background: #334155; }
+    .mm-node { position: relative; }
+    .mm-node::before {
+      content: ''; position: absolute; left: -0.8rem; top: 1.15rem;
+      width: 0.8rem; height: 2px; background: #cbd5e1;
+    }
+    .dark .mm-node::before { background: #334155; }
   </style>
 </head>
 <body class="bg-slate-50 text-slate-800 dark:bg-slate-950 dark:text-slate-100 antialiased selection:bg-indigo-500/20">
@@ -77,6 +90,13 @@
           <div class="text-left">
             <div>Học bài</div>
             <div class="text-[11px] font-normal opacity-75">4 Chương • 22 mục chuẩn</div>
+          </div>
+        </button>
+        <button onclick="switchMainTab('mindmap')" data-tab="mindmap" class="nav-btn-pc w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-semibold transition">
+          <span class="text-lg">🗺️</span>
+          <div class="text-left">
+            <div>Sơ đồ tư duy</div>
+            <div class="text-[11px] font-normal opacity-75">Cây kiến thức mở rộng +/−</div>
           </div>
         </button>
         <button onclick="switchMainTab('sim')" data-tab="sim" class="nav-btn-pc w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-semibold transition">
@@ -164,10 +184,15 @@
 
           <!-- View 1B: Chi tiết 1 mục học -->
           <div id="learn-detail-view" class="hidden">
-            <div class="flex items-center justify-between gap-2 mb-4">
-              <button onclick="closeLesson()" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-xs sm:text-sm font-semibold hover:bg-slate-50 dark:hover:bg-slate-800 transition">
-                ← Mục lục
-              </button>
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+              <div class="flex items-center gap-1.5">
+                <button onclick="closeLesson()" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-xs sm:text-sm font-semibold hover:bg-slate-50 dark:hover:bg-slate-800 transition">
+                  ← Mục lục
+                </button>
+                <button onclick="jumpToMindMap(activeLessonId)" class="inline-flex items-center gap-1 px-3 py-2 rounded-xl bg-indigo-50 dark:bg-indigo-950/50 text-indigo-700 dark:text-indigo-300 border border-indigo-200 dark:border-indigo-800 text-xs sm:text-sm font-semibold hover:bg-indigo-100 transition">
+                  🗺️ Sơ đồ
+                </button>
+              </div>
               <div class="flex items-center gap-1.5" id="lesson-status-controls"></div>
             </div>
 
@@ -185,7 +210,55 @@
           </div>
         </section>
 
-        <!-- ==================== TAB 2: MÔ PHỎNG ==================== -->
+        <!-- ==================== TAB 2: SƠ ĐỒ TƯ DUY ==================== -->
+        <section id="tab-mindmap" class="tab-panel hidden">
+          <div class="mb-4">
+            <h2 class="text-xl sm:text-2xl font-extrabold tracking-tight">Sơ đồ tư duy 4 Chương</h2>
+            <p class="text-sm text-slate-500 dark:text-slate-400 mt-1">Nhìn đề mục để tự nhẩm bài, bấm dấu <strong>+</strong> để mở nhanh các ý chính hoặc tick tiến độ ngay trên cây.</p>
+          </div>
+
+          <!-- Mind Map Root Card & Controls -->
+          <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-4 sm:p-5 shadow-sm mb-4 space-y-3">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+              <div class="flex items-center gap-2.5">
+                <span class="w-9 h-9 rounded-xl bg-indigo-600 text-white flex items-center justify-center font-extrabold text-sm">OS</span>
+                <div>
+                  <div class="font-extrabold text-sm sm:text-base tracking-tight">NGUYÊN LÝ HỆ ĐIỀU HÀNH</div>
+                  <div id="mm-progress-label" class="text-xs text-indigo-600 dark:text-indigo-400 font-semibold">0 / 22 mục đã học</div>
+                </div>
+              </div>
+              <div class="flex flex-wrap gap-1.5">
+                <button onclick="mmCollapseAll()" class="px-2.5 py-1.5 rounded-lg bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-xs font-semibold transition">Thu gọn hết</button>
+                <button onclick="mmOutlineOnly()" class="px-2.5 py-1.5 rounded-lg bg-indigo-50 dark:bg-indigo-950/60 text-indigo-700 dark:text-indigo-300 border border-indigo-200 dark:border-indigo-800 text-xs font-bold transition">Chỉ hiện đề mục</button>
+                <button onclick="mmExpandAll()" class="px-2.5 py-1.5 rounded-lg bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-xs font-semibold transition">Mở rộng hết</button>
+              </div>
+            </div>
+
+            <div class="w-full h-2 bg-slate-100 dark:bg-slate-800 rounded-full overflow-hidden">
+              <div id="mm-progress-bar" class="h-full bg-indigo-600 rounded-full transition-all duration-300" style="width: 0%"></div>
+            </div>
+
+            <!-- Chapter Filter & Unlearned Toggle -->
+            <div class="flex flex-wrap items-center justify-between gap-2 pt-1 border-t border-slate-100 dark:border-slate-800">
+              <div class="flex gap-1.5 overflow-x-auto no-scrollbar" id="mm-filter-bar">
+                <button onclick="setMmFilter('all')" data-mm="all" class="mm-filter-btn px-3 py-1 rounded-lg text-xs font-semibold border transition">Tất cả</button>
+                <button onclick="setMmFilter(1)" data-mm="1" class="mm-filter-btn px-3 py-1 rounded-lg text-xs font-semibold border transition">C1</button>
+                <button onclick="setMmFilter(2)" data-mm="2" class="mm-filter-btn px-3 py-1 rounded-lg text-xs font-semibold border transition">C2</button>
+                <button onclick="setMmFilter(3)" data-mm="3" class="mm-filter-btn px-3 py-1 rounded-lg text-xs font-semibold border transition">C3</button>
+                <button onclick="setMmFilter(4)" data-mm="4" class="mm-filter-btn px-3 py-1 rounded-lg text-xs font-semibold border transition">C4</button>
+              </div>
+              <label class="inline-flex items-center gap-2 text-xs font-semibold text-slate-600 dark:text-slate-300 cursor-pointer select-none">
+                <input id="mm-only-unlearned" type="checkbox" onchange="mmOnlyUnlearned=this.checked; renderMindMap()" class="w-4 h-4 rounded accent-indigo-600" />
+                <span>Chỉ hiện mục chưa học</span>
+              </label>
+            </div>
+          </div>
+
+          <!-- Interactive Tree Container -->
+          <div id="mm-tree-container" class="space-y-3"></div>
+        </section>
+
+        <!-- ==================== TAB 3: MÔ PHỎNG ==================== -->
         <section id="tab-sim" class="tab-panel hidden">
           <div class="mb-4">
             <h2 class="text-xl sm:text-2xl font-extrabold tracking-tight">Mô phỏng Thuật toán & Bài tập</h2>
@@ -258,16 +331,20 @@
     </main>
 
     <!-- MOBILE BOTTOM TAB BAR -->
-    <nav class="md:hidden fixed bottom-0 inset-x-0 z-30 bg-white/95 dark:bg-slate-900/95 backdrop-blur border-t border-slate-200 dark:border-slate-800 px-2 py-1.5 grid grid-cols-3 gap-1">
-      <button onclick="switchMainTab('learn')" data-tab="learn" class="nav-btn-mob flex flex-col items-center py-1.5 rounded-xl text-xs font-semibold transition">
+    <nav class="md:hidden fixed bottom-0 inset-x-0 z-30 bg-white/95 dark:bg-slate-900/95 backdrop-blur border-t border-slate-200 dark:border-slate-800 px-1.5 py-1.5 grid grid-cols-4 gap-1">
+      <button onclick="switchMainTab('learn')" data-tab="learn" class="nav-btn-mob flex flex-col items-center py-1.5 rounded-xl text-[11px] font-semibold transition">
         <span class="text-lg leading-none mb-1">📚</span>
         <span>Học bài</span>
       </button>
-      <button onclick="switchMainTab('sim')" data-tab="sim" class="nav-btn-mob flex flex-col items-center py-1.5 rounded-xl text-xs font-semibold transition">
+      <button onclick="switchMainTab('mindmap')" data-tab="mindmap" class="nav-btn-mob flex flex-col items-center py-1.5 rounded-xl text-[11px] font-semibold transition">
+        <span class="text-lg leading-none mb-1">🗺️</span>
+        <span>Sơ đồ</span>
+      </button>
+      <button onclick="switchMainTab('sim')" data-tab="sim" class="nav-btn-mob flex flex-col items-center py-1.5 rounded-xl text-[11px] font-semibold transition">
         <span class="text-lg leading-none mb-1">⚙️</span>
         <span>Mô phỏng</span>
       </button>
-      <button onclick="switchMainTab('oral')" data-tab="oral" class="nav-btn-mob flex flex-col items-center py-1.5 rounded-xl text-xs font-semibold transition">
+      <button onclick="switchMainTab('oral')" data-tab="oral" class="nav-btn-mob flex flex-col items-center py-1.5 rounded-xl text-[11px] font-semibold transition">
         <span class="text-lg leading-none mb-1">🎙️</span>
         <span>Vấn đáp</span>
       </button>
@@ -1093,974 +1170,186 @@
       switchSim(simId);
     }
 
+    function jumpToMindMap(lessonId) {
+      const l = LESSONS.find(x => x.id === lessonId);
+      if (l) {
+        mmFilter = 'all';
+        mmOpenCh[l.ch] = true;
+        mmOpenLesson[l.id] = true;
+      }
+      switchMainTab('mindmap');
+    }
+
     /* =========================================================================
-       5. TAB 2: 6 INTERACTIVE SIMULATIONS
+       4B. TAB 2: SƠ ĐỒ TƯ DUY TƯƠNG TÁC (MIND MAP)
     ========================================================================= */
-    function switchSim(simId) {
-      appState.currentSim = simId;
-      saveState();
-      document.querySelectorAll('.sim-pill').forEach(btn => {
-        const active = btn.dataset.sim === simId;
-        btn.className = `sim-pill shrink-0 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold border transition ${
-          active
-            ? 'bg-indigo-600 text-white border-indigo-600 shadow-sm'
-            : 'bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800'
-        }`;
-      });
-      if (simId === 'states') renderSimStates();
-      else if (simId === 'cpu') renderSimCPU();
-      else if (simId === 'sync') renderSimSync();
-      else if (simId === 'deadlock') renderSimDeadlock();
-      else if (simId === 'mem') renderSimMem();
-      else if (simId === 'vm') renderSimVM();
-    }
-
-    /* --- SIM 1: 5 TRẠNG THÁI TIẾN TRÌNH --- */
-    let showTrapEdge = false;
-    function renderSimStates(selectedKey = 'ready') {
-      const infoMap = {
-        new: { title: 'Trạng thái: Mới (New)', desc: 'Tiến trình vừa được tạo lập và chọn nạp vào bộ nhớ để chuẩn bị thực hiện.' },
-        ready: { title: 'Trạng thái: Sẵn sàng (Ready)', desc: 'Tiến trình đã nằm trong bộ nhớ chính, đầy đủ tài nguyên khác, chỉ đang xếp hàng chờ được cấp CPU.' },
-        running: { title: 'Trạng thái: Thực hiện (Running)', desc: 'Tiến trình đang chiếm giữ CPU và thực thi các lệnh.' },
-        blocked: { title: 'Trạng thái: Bị chặn (Blocked / Waiting)', desc: 'Tiến trình đang chạy nhưng phải tạm dừng để chờ tài nguyên hoặc thao tác I/O hoàn tất.' },
-        terminated: { title: 'Trạng thái: Kết thúc (Terminated)', desc: 'Tiến trình đã hoàn tất công việc (hoặc bị dừng do lỗi), HĐH thu hồi tài nguyên và xóa PCB.' },
-        e1: { title: 'Chuyển đổi: Mới → Sẵn sàng (Nạp)', desc: 'HĐH nạp tiến trình vào bộ nhớ chính và đưa vào hàng đợi sẵn sàng.' },
-        e2: { title: 'Chuyển đổi: Sẵn sàng → Thực hiện (Điều phối)', desc: 'Bộ điều phối chọn tiến trình từ hàng đợi sẵn sàng và cấp phát CPU.' },
-        e3: { title: 'Chuyển đổi: Thực hiện → Sẵn sàng (Dừng)', desc: 'Hết lát thời gian (quantum) hoặc có tiến trình ưu tiên cao hơn chiếm CPU.' },
-        e4: { title: 'Chuyển đổi: Thực hiện → Bị chặn (Chờ tài nguyên)', desc: 'Tiến trình yêu cầu đọc/ghi I/O hoặc xin tài nguyên đang bận.' },
-        e5: { title: 'Chuyển đổi: Bị chặn → Sẵn sàng (Có tài nguyên)', desc: 'Sự kiện I/O hoàn tất → tiến trình quay về hàng đợi Sẵn sàng (KHÔNG nhảy thẳng sang Thực hiện).' },
-        e6: { title: 'Chuyển đổi: Thực hiện → Kết thúc (Ra)', desc: 'Tiến trình chạy xong hoặc gặp lỗi phải thoát khỏi hệ thống.' },
-        trap: { title: '⚠️ Bẫy vấn đáp: Bị chặn ✗→ Thực hiện', desc: 'Rất nhiều bạn nói nhầm là có tài nguyên xong thì chạy tiếp luôn. SAI! Lúc đó CPU đang bận chạy tiến trình khác nên tiến trình này bắt buộc phải về hàng đợi Sẵn sàng.' }
-      };
-      const cur = infoMap[selectedKey] || infoMap.ready;
-
-      document.getElementById('sim-workspace').innerHTML = `
-        <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
-          <h3 class="font-bold text-base">Sơ đồ 5 Trạng thái của Tiến trình</h3>
-          <button onclick="showTrapEdge=!showTrapEdge; renderSimStates(showTrapEdge?'trap':'ready')" class="px-3 py-1.5 rounded-xl text-xs font-bold border transition ${showTrapEdge?'bg-rose-600 text-white border-rose-600':'bg-rose-50 dark:bg-rose-950/40 text-rose-700 dark:text-rose-300 border-rose-200 dark:border-rose-800'}">
-            ${showTrapEdge ? '✓ Đang hiện bẫy vấn đáp' : '⚠️ Hiện bẫy vấn đáp'}
-          </button>
-        </div>
-        <p class="text-xs text-slate-500 dark:text-slate-400 mb-3">Bấm vào từng vòng tròn trạng thái hoặc nhãn mũi tên để xem giải thích.</p>
-
-        <div class="overflow-x-auto tbl-scroll bg-slate-50 dark:bg-slate-950/60 rounded-xl border border-slate-200 dark:border-slate-800 p-3">
-          <svg viewBox="0 0 700 290" class="w-full min-w-[540px] h-auto select-none">
-            <defs>
-              <marker id="arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
-                <path d="M 0 1 L 10 5 L 0 9 z" fill="#64748b" />
-              </marker>
-              <marker id="arr-red" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
-                <path d="M 0 1 L 10 5 L 0 9 z" fill="#e11d48" />
-              </marker>
-            </defs>
-            <!-- Edges -->
-            <g class="cursor-pointer" onclick="renderSimStates('e1')">
-              <line x1="95" y1="68" x2="178" y2="115" stroke="#64748b" stroke-width="2.2" marker-end="url(#arr)"/>
-              <text x="145" y="82" font-size="12" font-weight="600" fill="#475569">Nạp</text>
-            </g>
-            <g class="cursor-pointer" onclick="renderSimStates('e2')">
-              <line x1="265" y1="120" x2="415" y2="120" stroke="#64748b" stroke-width="2.2" marker-end="url(#arr)"/>
-              <text x="340" y="110" text-anchor="middle" font-size="12" font-weight="600" fill="#475569">Điều phối</text>
-            </g>
-            <g class="cursor-pointer" onclick="renderSimStates('e3')">
-              <line x1="415" y1="150" x2="265" y2="150" stroke="#64748b" stroke-width="2.2" marker-end="url(#arr)"/>
-              <text x="340" y="168" text-anchor="middle" font-size="12" font-weight="600" fill="#475569">Dừng</text>
-            </g>
-            <g class="cursor-pointer" onclick="renderSimStates('e4')">
-              <line x1="445" y1="173" x2="388" y2="228" stroke="#64748b" stroke-width="2.2" marker-end="url(#arr)"/>
-              <text x="435" y="212" font-size="12" font-weight="600" fill="#475569">Chờ TN</text>
-            </g>
-            <g class="cursor-pointer" onclick="renderSimStates('e5')">
-              <line x1="292" y1="228" x2="235" y2="173" stroke="#64748b" stroke-width="2.2" marker-end="url(#arr)"/>
-              <text x="200" y="212" font-size="12" font-weight="600" fill="#475569">Có TN</text>
-            </g>
-            <g class="cursor-pointer" onclick="renderSimStates('e6')">
-              <line x1="518" y1="135" x2="585" y2="135" stroke="#64748b" stroke-width="2.2" marker-end="url(#arr)"/>
-              <text x="550" y="124" text-anchor="middle" font-size="12" font-weight="600" fill="#475569">Ra</text>
-            </g>
-            ${showTrapEdge ? `
-              <g class="cursor-pointer" onclick="renderSimStates('trap')">
-                <path d="M 385 245 Q 485 245 480 176" fill="none" stroke="#e11d48" stroke-width="2.5" stroke-dasharray="6,4" marker-end="url(#arr-red)"/>
-                <text x="485" y="248" font-size="12" font-weight="800" fill="#e11d48">✗ KHÔNG ĐƯỢC</text>
-              </g>
-            ` : ''}
-
-            <!-- Nodes -->
-            ${[
-              { k:'new', cx:65, cy:50, r:34, label:'Mới', fill:'#e0e7ff', stroke:'#4f46e5' },
-              { k:'ready', cx:215, cy:135, r:46, label:'Sẵn sàng', fill:'#dbeafe', stroke:'#2563eb' },
-              { k:'running', cx:468, cy:135, r:46, label:'Thực hiện', fill:'#d1fae5', stroke:'#059669' },
-              { k:'blocked', cx:340, cy:242, r:42, label:'Bị chặn', fill:'#fef3c7', stroke:'#d97706' },
-              { k:'terminated', cx:632, cy:135, r:42, label:'Kết thúc', fill:'#f1f5f9', stroke:'#475569' }
-            ].map(n => `
-              <g class="cursor-pointer" onclick="renderSimStates('${n.k}')">
-                <circle cx="${n.cx}" cy="${n.cy}" r="${n.r}" fill="${n.fill}" stroke="${n.stroke}" stroke-width="${selectedKey===n.k?4:2}"/>
-                <text x="${n.cx}" y="${n.cy+4}" text-anchor="middle" font-size="13" font-weight="700" fill="#0f172a">${n.label}</text>
-              </g>
-            `).join('')}
-          </svg>
-        </div>
-
-        <div class="mt-4 p-4 rounded-xl ${selectedKey==='trap'?'box-trap bg-rose-50 dark:bg-rose-950/30':'box-def bg-blue-50/70 dark:bg-blue-950/30'} text-sm">
-          <div class="font-bold mb-1">${cur.title}</div>
-          <div class="leading-relaxed">${cur.desc}</div>
-        </div>
-      `;
-    }
-
-    /* --- SIM 2: ĐIỀU PHỐI CPU (FCFS / RR / SJF) --- */
-    let cpuState = {
-      algo: 'fcfs',
-      step: 0,
-      quantum: 4,
-      customMode: false,
-      procs: [
-        { id: 'P1', arr: 0, burst: 24 },
-        { id: 'P2', arr: 0, burst: 3 },
-        { id: 'P3', arr: 0, burst: 3 }
-      ]
+    const MINDMAP_NODES = {
+      '1.1': ['CPU: ALU (số học/logic) & CU (điều khiển)', 'Thiết bị vào: bàn phím, chuột, máy quét, micro, webcam', 'Thiết bị ra: màn hình, máy in, loa'],
+      '1.2': ['Driver (trung gian HĐH–phần cứng, nạp ROM hoặc tải lúc khởi động)', 'Hệ điều hành (OS): quản lý tài nguyên, cầu nối user–phần cứng', 'Chương trình ứng dụng: chạy trên HĐH cụ thể'],
+      '1.3': ['3 quy luật phát triển Phần cứng ↔ Phần mềm (hệ cũ không chạy PM mới)', '5 cặp tương tác: Phần cứng↔HĐH (driver), HĐH↔App (API), App↔User (GUI)...', '5 vai trò HĐH với ứng dụng (API, tài nguyên, bảo mật, tương thích, đa nhiệm)'],
+      '2.1': ['Định nghĩa OS: chương trình trung gian, 2 chức năng chính', '2 Mục tiêu: dễ sử dụng (Command/GUI) & quản lý tài nguyên (RAM hữu hạn)', 'Góc nhìn Hệ thống (3 tầng: App → System + OS → Hardware)', 'Góc nhìn User (User 1..n → System/App → OS → Hardware)'],
+      '2.2': ['1. Modul • 2. Tương đối trong định vị (ví dụ vali) • 3. Phủ chức năng', '4. Macro-Processor (Ctrl+C) • 5. Khởi tạo trong cài đặt', '6. Bảng tham số điều khiển • 7. Giá trị chuẩn • 8. Bảo vệ nhiều mức'],
+      '2.3': ['Theo loại máy (7): Mainframe, Server, Nhiều CPU, PC, PDA/Nhúng, Chuyên biệt, SmartCard', 'Số CT & User: Đơn/Đa nhiệm; 1 User vs Nhiều User (P2P, Client-Server)', 'Đơn chương (tuần tự, Resident Monitor, Spooling) vs Đa chương (đổi khi chờ I/O)', 'Chia sẻ thời gian / Đa nhiệm (Time slice 100ms, Swapping, 6 yêu cầu OS)', 'Đa xử lý (Master/Slave, chung RAM) vs Phân tán (nhiều máy, bộ nhớ riêng, P2P/C-S)', 'Thời gian thực (Hard vs Soft real-time) & Thiết bị cầm tay (Handheld 512KB–128MB)'],
+      '2.4': ['1. Quản lý quá trình • 2. Bộ nhớ chính (Cache→RAM→HD) • 3. File (cấu trúc cây)', '4. Hệ thống I/O (Buffering, Caching, Spooling, Driver) • 5. Lưu trữ thứ cấp', '6. Hệ thống bảo vệ (User & Process) • 7. Thông dịch lệnh (Shell/GUI) • 8. Mạng'],
+      '2.5': ['Đơn giản (Monolithic): MS-DOS (gọi tắt, bảo mật kém) & UNIX (Kernel + System)', 'Phân tầng (Layered): lớp trên gọi lớp dưới, dễ debug — HĐH THE (Lớp 0 → Lớp 5)', 'Vi nhân (Microkernel): chuyển sang user space, truyền thông điệp (Mach, QNX, NT)', 'Máy ảo (VM): bản sao phần cứng thực, phức tạp nhất là hệ thống đĩa ảo'],
+      '3.1': ['Chương trình (Program): thực thể thụ động, nằm ở ổ cứng', 'Tiến trình (Process): thực thể hoạt động, nằm ở RAM (con trỏ lệnh, thanh ghi, biến)'],
+      '3.2': ['Nối tiếp (tuần tự — MS-DOS) vs Song song (1 CPU giả lập, nhiều CPU thực)', '4 loại tiến trình song song: Độc lập (vẫn chạy //), Tương tác, Đồng mức, Phân cấp'],
+      '3.3': ['Tạo: 4 nguyên nhân • 5 nhiệm vụ HĐH (ID, danh sách, ưu tiên, tạo PCB, cấp TN)', 'PCB (Process Control Block): "hồ sơ" quản lý tiến trình trong nhân', 'Kết thúc: 11 nguyên nhân • 4 nhiệm vụ (thu hồi TN, xóa PCB, cha xong → con xong)'],
+      '3.4': ['5 trạng thái: Mới → Sẵn sàng ↔ Thực hiện → Kết thúc & Bị chặn', '6 đường chuyển đổi hợp lệ', '⚠️ Bẫy: Bị chặn KHÔNG nhảy thẳng sang Thực hiện (phải về Sẵn sàng)'],
+      '3.5': ['Bộ điều phối: ra quyết định chọn tiến trình (không cung cấp cơ chế)', '5 thông số: Tg chờ, Tg lưu lại (Turnaround → min), Thông lượng (→ max), Đáp ứng, Bình đẳng'],
+      '3.6': ['Công thức: Tg chờ = Tg kt − Tg th/h − Tg nạp | Tg lưu lại = Tg kt − Tg nạp', 'FCFS/FIFO: độc quyền, dễ tích lũy Tg chờ (Chờ TB = 17ms)', 'Round Robin (q=4ms): xoay vòng công bằng (Chờ TB ≈ 5.6ms)', 'SJF Độc quyền (4.3ms) vs SJF Không độc quyền (nhường CPU → 2ms)'],
+      '3.7': ['Bài toán rút tiền 800k (P1: 500k, P2: 400k → lỗi âm -100k do tách rời kiểm tra & rút)', 'Tài nguyên găng: dùng chung nhưng không truy cập đồng thời (loại trừ lẫn nhau)', '4 nguyên tắc sử dụng tài nguyên găng'],
+      '3.8': ['Khóa trong (lock = 0/1) & Phần cứng (Cấm ngắt, Test-and-Set, Compare-and-Swap)', 'Đèn báo (Semaphore): down(s) xin TN, up(s) trả TN', 'Ý nghĩa s: s=1 (rảnh), s=0 (bận), s<0 (có |s| tiến trình chờ) — Bảng A–F (t=1..13)'],
+      '3.9': ['4 điều kiện sinh Tắc nghẽn: Độc quyền, Giữ & chờ, Không thu hồi, Vòng khép kín', 'Phòng ngừa (triệt 1/4 điều kiện) • Phòng tránh (12 băng từ: U2→U3→U1)', 'Thuật toán tổng quát (Need ≤ Work, Finish): an toàn khi mọi Finish=true; phát hiện khi Finish=false'],
+      '4.1': ['Tháp bộ nhớ L0 (Register) → L1,L2 (SRAM) → L3 (DRAM) → L4 (HDD) → L5 (Tape)', '7 mục tiêu quản lý vùng nhớ & Phân bố vùng nhớ PC (0x00–Fx000: Vector ngắt, DOS, Video, BIOS)', 'Địa chỉ logic (CPU sinh) vs Địa chỉ vật lý (RAM thật, MMU ánh xạ)'],
+      '4.2': ['Phân mảnh nội vi: phần bộ nhớ thừa bên trong khối cố định đã cấp', '3 thuật toán nạp: First Fit (đầu tiên), Best Fit (vừa vặn nhất), Worst Fit (lớn nhất)'],
+      '4.3': ['Chia khối bằng nhau: Trang (page) & Khung trang (frame), ánh xạ qua Bảng trang', 'Công thức: Địa chỉ vật lý = f × độ dài trang + d (16-bit: độ dài = 2¹³ = 8192B)'],
+      '4.4': ['Chia đoạn độ dài KHÔNG bằng nhau, Bảng đoạn (s, độ dài l, địa chỉ đầu đ)', '⚠️ Bắt buộc kiểm tra l > d trước! Nếu l < d (d ≥ l) → Sai số; hợp lệ → đ + d'],
+      '4.5': ['Vùng nhớ ảo: chạy CT lớn hơn RAM nhờ Swapping & Phân trang theo yêu cầu', 'Bit V (V=1 ở RAM, V=0 gây Page Fault) • 6 bước lỗi trang • 4 bước thay trang & Dirty bit', 'Chuỗi mẫu (3 khung): FIFO (3+6=9) • LRU (3+4=7) • OPT (3+3=6)']
     };
 
-    function setCpuAlgo(algo) {
-      cpuState.algo = algo;
-      cpuState.step = 0;
-      if (!cpuState.customMode) {
-        if (algo === 'fcfs' || algo === 'rr') {
-          cpuState.procs = [{ id:'P1', arr:0, burst:24 }, { id:'P2', arr:0, burst:3 }, { id:'P3', arr:0, burst:3 }];
-          cpuState.quantum = 4;
-        } else {
-          cpuState.procs = [{ id:'P1', arr:0, burst:8 }, { id:'P2', arr:1, burst:4 }, { id:'P3', arr:3, burst:1 }];
-        }
-      }
-      renderSimCPU();
+    const MM_CH_COLORS = {
+      1: { border: 'border-blue-500', badge: 'bg-blue-100 text-blue-700 dark:bg-blue-950/60 dark:text-blue-300', dot: 'bg-blue-500' },
+      2: { border: 'border-emerald-500', badge: 'bg-emerald-100 text-emerald-700 dark:bg-emerald-950/60 dark:text-emerald-300', dot: 'bg-emerald-500' },
+      3: { border: 'border-amber-500', badge: 'bg-amber-100 text-amber-700 dark:bg-amber-950/60 dark:text-amber-300', dot: 'bg-amber-500' },
+      4: { border: 'border-violet-500', badge: 'bg-violet-100 text-violet-700 dark:bg-violet-950/60 dark:text-violet-300', dot: 'bg-violet-500' }
+    };
+
+    let mmFilter = 'all';
+    let mmOnlyUnlearned = false;
+    let mmOpenCh = { 1: true, 2: true, 3: true, 4: true };
+    let mmOpenLesson = {}; // Default closed so user sees outlines first
+
+    function setMmFilter(f) {
+      mmFilter = f;
+      renderMindMap();
+    }
+    function mmCollapseAll() {
+      CHAPTERS.forEach(c => mmOpenCh[c.id] = false);
+      mmOpenLesson = {};
+      renderMindMap();
+    }
+    function mmOutlineOnly() {
+      CHAPTERS.forEach(c => mmOpenCh[c.id] = true);
+      mmOpenLesson = {};
+      renderMindMap();
+    }
+    function mmExpandAll() {
+      CHAPTERS.forEach(c => mmOpenCh[c.id] = true);
+      LESSONS.forEach(l => mmOpenLesson[l.id] = true);
+      renderMindMap();
+    }
+    function cycleLessonStatusFromMM(id) {
+      const cur = appState.lessonStatus[id] || 'unlearned';
+      const next = cur === 'unlearned' ? 'done' : cur === 'done' ? 'review' : 'unlearned';
+      appState.lessonStatus[id] = next;
+      saveState();
+      updateProgressUI();
+      renderMindMap();
     }
 
-    function computeCpuSchedule(algo, procs, q) {
-      const list = procs.map(p => ({ ...p, rem: p.burst, finish: 0 }));
-      const segments = [];
-      let t = 0;
+    function renderMindMap() {
+      const doneCount = LESSONS.filter(l => appState.lessonStatus[l.id] === 'done').length;
+      const pct = Math.round((doneCount / LESSONS.length) * 100);
+      document.getElementById('mm-progress-label').textContent = `${doneCount} / ${LESSONS.length} mục đã học (${pct}%)`;
+      document.getElementById('mm-progress-bar').style.width = `${pct}%`;
 
-      if (algo === 'fcfs') {
-        const sorted = [...list].sort((a,b) => a.arr - b.arr);
-        sorted.forEach(p => {
-          if (t < p.arr) t = p.arr;
-          const start = t;
-          t += p.burst;
-          p.finish = t;
-          segments.push({ id: p.id, start, end: t, note: `${p.id} đến sớm nhất → chạy trọn ${p.burst}ms (từ ${start} đến ${t}) rồi kết thúc.` });
-        });
-      } else if (algo === 'rr') {
-        const queue = [];
-        const arrived = new Set();
-        const sorted = [...list].sort((a,b) => a.arr - b.arr);
-        const pushNew = (time) => {
-          sorted.forEach(p => {
-            if (p.arr <= time && !arrived.has(p.id)) { queue.push(p); arrived.add(p.id); }
-          });
-        };
-        pushNew(0);
-        while (queue.length > 0 || arrived.size < list.length) {
-          if (queue.length === 0) {
-            t = sorted.find(p => !arrived.has(p.id)).arr;
-            pushNew(t);
-          }
-          const p = queue.shift();
-          const run = Math.min(q, p.rem);
-          const start = t;
-          t += run;
-          p.rem -= run;
-          pushNew(t);
-          if (p.rem > 0) {
-            queue.push(p);
-            segments.push({ id: p.id, start, end: t, note: `${p.id} chạy 1 lát q=${q}ms (còn ${p.rem}ms) → quay về cuối hàng đợi.` });
-          } else {
-            p.finish = t;
-            segments.push({ id: p.id, start, end: t, note: `${p.id} chạy ${run}ms và kết thúc tại t=${t}.` });
-          }
-        }
-      } else if (algo === 'sjf_np') {
-        let done = 0;
-        while (done < list.length) {
-          const avail = list.filter(p => p.arr <= t && p.rem > 0);
-          if (avail.length === 0) { t = Math.min(...list.filter(p => p.rem > 0).map(p => p.arr)); continue; }
-          avail.sort((a,b) => a.burst - b.burst || a.arr - b.arr);
-          const p = avail[0];
-          const start = t;
-          t += p.burst;
-          p.rem = 0; p.finish = t; done++;
-          segments.push({ id: p.id, start, end: t, note: `Tại t=${start}, trong các tiến trình đã nạp, ${p.id} ngắn nhất (${p.burst}ms) → chạy độc quyền đến t=${t}.` });
-        }
-      } else if (algo === 'sjf_p') {
-        let done = 0, cur = null, segStart = 0;
-        const maxT = list.reduce((s,p) => s + p.burst, 0) + Math.max(...list.map(p => p.arr)) + 5;
-        while (done < list.length && t < maxT) {
-          const avail = list.filter(p => p.arr <= t && p.rem > 0);
-          if (avail.length === 0) { t++; continue; }
-          avail.sort((a,b) => a.rem - b.rem || a.arr - b.arr);
-          const next = avail[0];
-          if (cur && cur.id !== next.id) {
-            segments.push({ id: cur.id, start: segStart, end: t, note: `Tại t=${t}, ${next.id} (còn ${next.rem}ms) ngắn hơn ${cur.id} (còn ${cur.rem}ms) → ${cur.id} nhường CPU cho ${next.id}.` });
-            segStart = t;
-          } else if (!cur) {
-            segStart = t;
-          }
-          cur = next;
-          cur.rem--;
-          t++;
-          if (cur.rem === 0) {
-            cur.finish = t;
-            done++;
-            segments.push({ id: cur.id, start: segStart, end: t, note: `${cur.id} hoàn tất tại t=${t}.` });
-            cur = null;
-          }
-        }
-      }
-
-      const table = list.map(p => {
-        const wait = p.finish - p.burst - p.arr;
-        const turn = p.finish - p.arr;
-        return { ...p, wait, turn };
+      document.querySelectorAll('.mm-filter-btn').forEach(btn => {
+        const active = String(btn.dataset.mm) === String(mmFilter);
+        btn.className = `mm-filter-btn px-3 py-1 rounded-lg text-xs font-semibold border transition ${
+          active ? 'bg-indigo-600 text-white border-indigo-600' : 'bg-slate-50 dark:bg-slate-800 border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300'
+        }`;
       });
-      const avgWait = (table.reduce((s,p) => s + p.wait, 0) / table.length).toFixed(2);
-      const avgTurn = (table.reduce((s,p) => s + p.turn, 0) / table.length).toFixed(2);
-      const throughput = (t / table.length).toFixed(2);
-      return { segments, table, totalTime: t, avgWait, avgTurn, throughput };
-    }
 
-    function applyCustomCpu() {
-      const p1a = +document.getElementById('c-p1-a').value || 0, p1b = Math.max(1, +document.getElementById('c-p1-b').value || 1);
-      const p2a = +document.getElementById('c-p2-a').value || 0, p2b = Math.max(1, +document.getElementById('c-p2-b').value || 1);
-      const p3a = +document.getElementById('c-p3-a').value || 0, p3b = Math.max(1, +document.getElementById('c-p3-b').value || 1);
-      const q = Math.max(1, +document.getElementById('c-q').value || 4);
-      cpuState.procs = [{ id:'P1', arr:p1a, burst:p1b }, { id:'P2', arr:p2a, burst:p2b }, { id:'P3', arr:p3a, burst:p3b }];
-      cpuState.quantum = q;
-      cpuState.step = 0;
-      renderSimCPU();
-    }
+      const container = document.getElementById('mm-tree-container');
+      let html = '';
 
-    function renderSimCPU() {
-      const res = computeCpuSchedule(cpuState.algo, cpuState.procs, cpuState.quantum);
-      if (cpuState.step === 0) cpuState.step = res.segments.length;
-      if (cpuState.step > res.segments.length) cpuState.step = res.segments.length;
+      CHAPTERS.forEach(ch => {
+        if (mmFilter !== 'all' && ch.id !== mmFilter) return;
+        const chLessonsAll = LESSONS.filter(l => l.ch === ch.id);
+        const chDone = chLessonsAll.filter(l => appState.lessonStatus[l.id] === 'done').length;
+        const visibleLessons = chLessonsAll.filter(l => !mmOnlyUnlearned || appState.lessonStatus[l.id] !== 'done');
+        if (visibleLessons.length === 0) return;
 
-      const visibleSegs = res.segments.slice(0, cpuState.step);
-      const colors = { P1: 'bg-indigo-500', P2: 'bg-emerald-500', P3: 'bg-amber-500' };
-      const curNote = visibleSegs.length ? visibleSegs[visibleSegs.length - 1].note : 'Bấm Bước tiếp để bắt đầu.';
+        const col = MM_CH_COLORS[ch.id];
+        const isChOpen = !!mmOpenCh[ch.id];
 
-      document.getElementById('sim-workspace').innerHTML = `
-        <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
-          <div class="flex flex-wrap gap-1.5">
-            ${[
-              ['fcfs','FCFS / FIFO'], ['rr','Round Robin (q=4)'],
-              ['sjf_np','SJF Độc quyền'], ['sjf_p','SJF Không độc quyền']
-            ].map(([k,lbl]) => `
-              <button onclick="setCpuAlgo('${k}')" class="px-3 py-1.5 rounded-lg text-xs font-semibold border transition ${cpuState.algo===k?'bg-indigo-600 text-white border-indigo-600':'bg-slate-50 dark:bg-slate-800 border-slate-200 dark:border-slate-700'}">${lbl}</button>
-            `).join('')}
-          </div>
-          <button onclick="cpuState.customMode=!cpuState.customMode; if(!cpuState.customMode) setCpuAlgo(cpuState.algo); else renderSimCPU();" class="text-xs font-semibold text-indigo-600 dark:text-indigo-400 underline">
-            ${cpuState.customMode ? 'Dùng lại đề mẫu slide' : 'Tự nhập bộ số mới'}
-          </button>
-        </div>
-
-        ${cpuState.customMode ? `
-          <div class="mb-4 p-3 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700 grid grid-cols-2 sm:grid-cols-4 gap-2 text-xs">
-            ${cpuState.procs.map((p,i) => `
-              <div class="space-y-1">
-                <div class="font-bold">${p.id} (Nạp / Th/h)</div>
-                <div class="flex gap-1">
-                  <input id="c-p${i+1}-a" type="number" min="0" value="${p.arr}" class="w-1/2 px-2 py-1 rounded border dark:bg-slate-900 dark:border-slate-700"/>
-                  <input id="c-p${i+1}-b" type="number" min="1" value="${p.burst}" class="w-1/2 px-2 py-1 rounded border dark:bg-slate-900 dark:border-slate-700"/>
+        html += `
+          <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 border-l-4 ${col.border} shadow-sm overflow-hidden">
+            <!-- Chapter Node -->
+            <div class="px-4 py-3 flex items-center justify-between gap-2 bg-slate-50/70 dark:bg-slate-800/40">
+              <button onclick="mmOpenCh[${ch.id}]=!mmOpenCh[${ch.id}]; renderMindMap()" class="flex items-center gap-2.5 text-left flex-1 min-w-0">
+                <span class="w-6 h-6 rounded-lg bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 flex items-center justify-center font-extrabold text-sm shrink-0">${isChOpen ? '−' : '+'}</span>
+                <div class="min-w-0">
+                  <div class="font-bold text-sm sm:text-base truncate">${ch.title}</div>
+                  <div class="text-[11px] text-slate-500 dark:text-slate-400">${ch.session}</div>
                 </div>
+              </button>
+              <span class="px-2.5 py-0.5 rounded-full text-xs font-bold shrink-0 ${col.badge}">${chDone}/${chLessonsAll.length}</span>
+            </div>
+
+            <!-- Lesson Branches -->
+            ${isChOpen ? `
+              <div class="p-3 sm:p-4 mm-branch space-y-2.5">
+                ${visibleLessons.map(l => {
+                  const st = appState.lessonStatus[l.id] || 'unlearned';
+                  const isOpen = !!mmOpenLesson[l.id];
+                  const subItems = MINDMAP_NODES[l.id] || [];
+                  const stBtn = st === 'done'
+                    ? { txt: '✓', cls: 'bg-emerald-600 text-white border-emerald-600', title: 'Đã học (bấm để đổi)' }
+                    : st === 'review'
+                    ? { txt: '!', cls: 'bg-amber-500 text-white border-amber-500', title: 'Cần xem lại (bấm để đổi)' }
+                    : { txt: '○', cls: 'bg-white dark:bg-slate-900 text-slate-400 border-slate-300 dark:border-slate-700', title: 'Chưa học (bấm để đánh dấu)' };
+
+                  return `
+                    <div class="mm-node rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/40 dark:bg-slate-950/40 p-2.5 sm:p-3">
+                      <div class="flex items-center justify-between gap-2">
+                        <div class="flex items-center gap-2 min-w-0 flex-1">
+                          <button onclick="mmOpenLesson['${l.id}']=!mmOpenLesson['${l.id}']; renderMindMap()" class="w-6 h-6 rounded-md bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-700 flex items-center justify-center font-bold text-xs shrink-0 hover:bg-indigo-50 dark:hover:bg-slate-700 transition" title="Mở rộng ý chính">
+                            ${isOpen ? '−' : '+'}
+                          </button>
+                          <button onclick="cycleLessonStatusFromMM('${l.id}')" class="w-6 h-6 rounded-full border flex items-center justify-center font-extrabold text-xs shrink-0 transition ${stBtn.cls}" title="${stBtn.title}">
+                            ${stBtn.txt}
+                          </button>
+                          <button onclick="mmOpenLesson['${l.id}']=!mmOpenLesson['${l.id}']; renderMindMap()" class="text-left text-xs sm:text-sm font-bold leading-snug hover:text-indigo-600 dark:hover:text-indigo-400 transition truncate">
+                            ${l.title}
+                          </button>
+                        </div>
+                        <button onclick="switchMainTab('learn'); openLesson('${l.id}')" class="shrink-0 px-2.5 py-1 rounded-lg bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-[11px] font-semibold text-indigo-600 dark:text-indigo-400 hover:bg-indigo-50 dark:hover:bg-slate-700 transition">
+                          Mở bài ↗
+                        </button>
+                      </div>
+
+                      ${isOpen ? `
+                        <div class="mt-2.5 ml-2 mm-branch space-y-1.5">
+                          ${subItems.map(item => `
+                            <div class="mm-node px-3 py-1.5 rounded-lg bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 text-xs sm:text-sm text-slate-700 dark:text-slate-300 leading-relaxed flex items-start gap-2">
+                              <span class="w-1.5 h-1.5 rounded-full ${col.dot} mt-2 shrink-0"></span>
+                              <span>${item}</span>
+                            </div>
+                          `).join('')}
+                        </div>
+                      ` : ''}
+                    </div>
+                  `;
+                }).join('')}
               </div>
-            `).join('')}
-            <div class="space-y-1">
-              <div class="font-bold">Quantum q (RR)</div>
-              <div class="flex gap-1">
-                <input id="c-q" type="number" min="1" value="${cpuState.quantum}" class="w-1/2 px-2 py-1 rounded border dark:bg-slate-900 dark:border-slate-700"/>
-                <button onclick="applyCustomCpu()" class="w-1/2 px-2 py-1 rounded bg-indigo-600 text-white font-bold">Chạy</button>
-              </div>
-            </div>
-          </div>
-        ` : ''}
-
-        <!-- Step Controls -->
-        <div class="flex flex-wrap items-center gap-2 mb-4">
-          <button onclick="cpuState.step=Math.max(1,cpuState.step-1); renderSimCPU()" class="px-3 py-1.5 rounded-lg bg-slate-100 dark:bg-slate-800 text-xs font-semibold hover:bg-slate-200">← Lùi</button>
-          <button onclick="cpuState.step=Math.min(${res.segments.length},cpuState.step+1); renderSimCPU()" class="px-3 py-1.5 rounded-lg bg-indigo-600 text-white text-xs font-semibold hover:bg-indigo-700">Bước tiếp →</button>
-          <button onclick="cpuState.step=1; renderSimCPU()" class="px-3 py-1.5 rounded-lg bg-slate-100 dark:bg-slate-800 text-xs font-semibold">Reset</button>
-          <button onclick="cpuState.step=${res.segments.length}; renderSimCPU()" class="px-3 py-1.5 rounded-lg bg-slate-100 dark:bg-slate-800 text-xs font-semibold">Chạy hết</button>
-          <span class="text-xs text-slate-500 ml-auto font-semibold">Bước ${cpuState.step} / ${res.segments.length}</span>
-        </div>
-
-        <!-- Gantt Chart -->
-        <div class="mb-4 overflow-x-auto tbl-scroll pb-2">
-          <div class="min-w-[480px]">
-            <div class="flex h-12 rounded-xl overflow-hidden border border-slate-200 dark:border-slate-700 bg-slate-100 dark:bg-slate-800">
-              ${visibleSegs.map(s => {
-                const w = ((s.end - s.start) / res.totalTime) * 100;
-                return `<div style="width:${w}%" class="${colors[s.id]||'bg-sky-500'} text-white font-bold text-xs flex flex-col items-center justify-center border-r border-white/30 transition-all">
-                  <span>${s.id}</span>
-                  <span class="text-[10px] opacity-85">${s.start}–${s.end}</span>
-                </div>`;
-              }).join('')}
-            </div>
-          </div>
-        </div>
-
-        <div class="box-def bg-blue-50/70 dark:bg-blue-950/30 p-3.5 rounded-xl text-sm mb-4">
-          <strong>Diễn giải bước ${cpuState.step}:</strong> ${curNote}
-        </div>
-
-        <!-- Results Table -->
-        ${simpleTable(['Tiến trình', 'Tg nạp', 'Tg thực hiện', 'Tg kết thúc', 'Tg chờ', 'Tg lưu lại'],
-          res.table.map(p => [`<strong>${p.id}</strong>`, p.arr, p.burst, p.finish, p.wait, p.turn])
-        )}
-
-        <div class="grid grid-cols-3 gap-2 mt-3 text-center">
-          <div class="p-2.5 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700">
-            <div class="text-[11px] text-slate-500">Tg chờ TB</div>
-            <div class="font-extrabold text-sm sm:text-base text-indigo-600 dark:text-indigo-400">${res.avgWait} ms</div>
-          </div>
-          <div class="p-2.5 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700">
-            <div class="text-[11px] text-slate-500">Tg lưu lại TB</div>
-            <div class="font-extrabold text-sm sm:text-base text-indigo-600 dark:text-indigo-400">${res.avgTurn} ms</div>
-          </div>
-          <div class="p-2.5 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700">
-            <div class="text-[11px] text-slate-500">Thông lượng (slide)</div>
-            <div class="font-extrabold text-sm sm:text-base text-indigo-600 dark:text-indigo-400">${res.throughput} ms/1tt</div>
-          </div>
-        </div>
-      `;
-    }
-
-    /* --- SIM 3: ĐỒNG BỘ HÓA (RÚT TIỀN & ĐÈN BÁO SEMAPHORE) --- */
-    let syncMode = 'sem'; // 'bank' | 'sem'
-    let bankStep = 0, bankLock = false;
-    let semStep = 1;
-
-    const SEM_DATA = [
-      { t:1, call:'down(s)', tt:'A', s:0, using:'A', q:'(trống)', note:'Máy in đang trống (s=1). A gọi down(s) → s=0 → A chiếm máy in (cần 4 đơn vị).' },
-      { t:2, call:'down(s)', tt:'B', s:-1, using:'A', q:'B', note:'B (ưu tiên 1) xin in → s=-1 < 0 → B vào hàng đợi.' },
-      { t:3, call:'down(s)', tt:'C', s:-2, using:'A', q:'C, B', note:'C (ưu tiên 2 > B) xin in → s=-2 → C xếp trước B trong hàng đợi.' },
-      { t:4, call:'down(s)', tt:'D', s:-3, using:'A', q:'D, C, B', note:'D (ưu tiên 4) xin in → s=-3 → D xếp đầu hàng đợi.' },
-      { t:5, call:'up(s)', tt:'A', s:-2, using:'D', q:'C, B', note:'A dùng xong 4 đơn vị, gọi up(s) → s=-2 ≤ 0 → đánh thức D (đầu hàng đợi) vào dùng.' },
-      { t:6, call:'down(s)', tt:'E', s:-3, using:'D', q:'C, E, B', note:'E (ưu tiên 2, bằng C nhưng đến sau) xin in → xếp sau C, trước B.' },
-      { t:7, call:'up(s)', tt:'D', s:-2, using:'C', q:'E, B', note:'D dùng xong 2 đơn vị → gọi up(s) → đánh thức C vào dùng.' },
-      { t:8, call:'down(s)', tt:'F', s:-3, using:'C', q:'F, E, B', note:'F (ưu tiên 5 cao nhất) xin in → xếp ngay đầu hàng đợi.' },
-      { t:9, call:'up(s)', tt:'C', s:-2, using:'F', q:'E, B', note:'C dùng xong 2 đơn vị → gọi up(s) → đánh thức F vào dùng.' },
-      { t:10, call:'up(s)', tt:'F', s:-1, using:'E', q:'B', note:'F dùng xong 1 đơn vị → gọi up(s) → đánh thức E vào dùng.' },
-      { t:11, call:'up(s)', tt:'E', s:0, using:'B', q:'(trống)', note:'E dùng xong 1 đơn vị → gọi up(s) → s=0 → đánh thức B (cuối cùng) vào dùng.' },
-      { t:12, call:'—', tt:'—', s:0, using:'B', q:'(trống)', note:'B tiếp tục sử dụng máy in (đơn vị thứ 2).' },
-      { t:13, call:'up(s)', tt:'B', s:1, using:'(trống)', q:'Trả máy in trống', note:'B dùng xong → gọi up(s) → s=1 → trả lại máy in trạng thái trống.' }
-    ];
-
-    function renderSimSync() {
-      const bankStepsUnsafe = [
-        { bal: 800, msg: 'Khởi đầu: Số dư tài khoản = 800k. P1 muốn rút 500k, P2 muốn rút 400k.' },
-        { bal: 800, msg: 'Bước 1: P1 kiểm tra 800 − 500 = 300 ≥ 0 (Hợp lệ, chuẩn bị trừ tiền).' },
-        { bal: 800, msg: 'Bước 2: P1 chưa kịp trừ tiền thì bị HĐH thu hồi CPU (chuyển Ready) và cấp cho P2!' },
-        { bal: 400, msg: 'Bước 3–4: P2 kiểm tra 800 − 400 = 400 ≥ 0 → P2 rút thành công! Số dư còn 400k.' },
-        { bal: -100, msg: 'Bước 5: P1 chạy lại, KHÔNG kiểm tra nữa mà trừ thẳng 400 − 500 = -100k! (Lỗi nghiêm trọng)' }
-      ];
-      const bankStepsSafe = [
-        { bal: 800, msg: 'Khởi đầu (Bật khóa loại trừ): Số dư = 800k. P1 khóa tài nguyên găng.' },
-        { bal: 800, msg: 'Bước 1: P1 kiểm tra 800 − 500 = 300 ≥ 0.' },
-        { bal: 300, msg: 'Bước 2: Vì có khóa, P2 phải chờ. P1 trừ tiền xong → số dư = 300k → mở khóa.' },
-        { bal: 300, msg: 'Bước 3: P2 vào kiểm tra 300 − 400 = -100 < 0 → Báo lỗi không đủ tiền! Hệ thống an toàn.' }
-      ];
-
-      let body = '';
-      if (syncMode === 'bank') {
-        const arr = bankLock ? bankStepsSafe : bankStepsUnsafe;
-        if (bankStep >= arr.length) bankStep = arr.length - 1;
-        const cur = arr[bankStep];
-        body = `
-          <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
-            <div class="text-sm font-bold">Số dư hiện tại: <span class="text-xl ${cur.bal<0?'text-rose-600':'text-emerald-600'}">${cur.bal}k</span></div>
-            <button onclick="bankLock=!bankLock; bankStep=0; renderSimSync()" class="px-3 py-1.5 rounded-xl text-xs font-bold border ${bankLock?'bg-emerald-600 text-white border-emerald-600':'bg-rose-50 dark:bg-rose-950/40 text-rose-700 dark:text-rose-300 border-rose-200'}">
-              ${bankLock ? '🔒 Đang BẬT khóa loại trừ' : '🔓 Đang TẮT khóa (Gây lỗi)'}
-            </button>
-          </div>
-          <div class="p-4 rounded-xl ${cur.bal<0?'box-trap bg-rose-50 dark:bg-rose-950/30':'box-def bg-blue-50/70 dark:bg-blue-950/30'} text-sm mb-4">${cur.msg}</div>
-          <div class="flex gap-2">
-            <button onclick="bankStep=Math.max(0,bankStep-1); renderSimSync()" class="px-3 py-1.5 rounded-lg bg-slate-100 dark:bg-slate-800 text-xs font-semibold">← Lùi</button>
-            <button onclick="bankStep=Math.min(${arr.length-1},bankStep+1); renderSimSync()" class="px-3 py-1.5 rounded-lg bg-indigo-600 text-white text-xs font-semibold">Bước tiếp →</button>
-            <button onclick="bankStep=0; renderSimSync()" class="px-3 py-1.5 rounded-lg bg-slate-100 dark:bg-slate-800 text-xs font-semibold">Reset</button>
+            ` : ''}
           </div>
         `;
-      } else {
-        const cur = SEM_DATA[semStep - 1];
-        body = `
-          <div class="text-xs text-slate-500 dark:text-slate-400 mb-3">Đề slide: 6 tiến trình A(4, ưt 1), B(2, ưt 1), C(2, ưt 2), D(2, ưt 4), E(1, ưt 2), F(1, ưt 5 cao nhất). Ban đầu s = 1.</div>
-          <div class="flex flex-wrap items-center gap-2 mb-4">
-            <button onclick="semStep=Math.max(1,semStep-1); renderSimSync()" class="px-3 py-1.5 rounded-lg bg-slate-100 dark:bg-slate-800 text-xs font-semibold">← Lùi</button>
-            <button onclick="semStep=Math.min(13,semStep+1); renderSimSync()" class="px-3 py-1.5 rounded-lg bg-indigo-600 text-white text-xs font-semibold">Thời điểm tiếp →</button>
-            <button onclick="semStep=1; renderSimSync()" class="px-3 py-1.5 rounded-lg bg-slate-100 dark:bg-slate-800 text-xs font-semibold">Reset</button>
-            <button onclick="semStep=13; renderSimSync()" class="px-3 py-1.5 rounded-lg bg-slate-100 dark:bg-slate-800 text-xs font-semibold">Xem hết</button>
-            <span class="ml-auto text-xs font-bold text-indigo-600 dark:text-indigo-400">t = ${cur.t} / 13</span>
-          </div>
-          <div class="grid grid-cols-3 gap-2 mb-4 text-center">
-            <div class="p-3 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700">
-              <div class="text-[11px] text-slate-500">Biến s</div>
-              <div class="text-xl font-extrabold ${cur.s<0?'text-amber-600':'text-emerald-600'}">${cur.s}</div>
-            </div>
-            <div class="p-3 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700">
-              <div class="text-[11px] text-slate-500">Đang dùng máy in</div>
-              <div class="text-xl font-extrabold text-indigo-600 dark:text-indigo-400">${cur.using}</div>
-            </div>
-            <div class="p-3 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700">
-              <div class="text-[11px] text-slate-500">Hàng đợi ưu tiên</div>
-              <div class="text-sm sm:text-base font-extrabold mt-1">${cur.q}</div>
-            </div>
-          </div>
-          <div class="box-def bg-blue-50/70 dark:bg-blue-950/30 p-3.5 rounded-xl text-sm mb-4">
-            <strong>t = ${cur.t} (${cur.call} — ${cur.tt}):</strong> ${cur.note}
-          </div>
-          ${simpleTable(['t', 'Lời gọi', 'TT', 's', 'Sử dụng', 'Hàng đợi'],
-            SEM_DATA.slice(0, semStep).map(r => [r.t, `<code>${r.call}</code>`, r.tt, r.s, `<strong>${r.using}</strong>`, r.q])
-          )}
-        `;
-      }
-
-      document.getElementById('sim-workspace').innerHTML = `
-        <div class="flex gap-2 mb-4 border-b border-slate-200 dark:border-slate-800 pb-3">
-          <button onclick="syncMode='sem'; renderSimSync()" class="px-3.5 py-1.5 rounded-lg text-xs font-bold ${syncMode==='sem'?'bg-indigo-600 text-white':'bg-slate-100 dark:bg-slate-800'}">Đèn báo (Semaphore)</button>
-          <button onclick="syncMode='bank'; renderSimSync()" class="px-3.5 py-1.5 rounded-lg text-xs font-bold ${syncMode==='bank'?'bg-indigo-600 text-white':'bg-slate-100 dark:bg-slate-800'}">Bài toán rút tiền 800k</button>
-        </div>
-        ${body}
-      `;
-    }
-
-    /* --- SIM 4: TẮC NGHẼN (12 BĂNG TỪ) --- */
-    let dlScenario = 'safe'; // 'safe' | 'unsafe'
-    let dlStep = 0;
-
-    function renderSimDeadlock() {
-      const safeSteps = [
-        { avail: 2, done: [], msg: 'Trạng thái ban đầu: Tổng 12 băng từ, đã cấp 10 (User 1: 2/5, User 2: 2/4, User 3: 6/9), còn lại = 2.' },
-        { avail: 2, done: [], msg: 'Lặp 1 (i=1): User 1 cần thêm 5 − 2 = 3 > 2 (còn lại) → KHÔNG CẤP.' },
-        { avail: 4, done: ['U2'], msg: 'Lặp 1 (i=2): User 2 cần thêm 4 − 2 = 2 ≤ 2 → CẤP! Chạy xong giải phóng: Còn lại = 2 + 2 = 4.' },
-        { avail: 10, done: ['U2','U3'], msg: 'Lặp 1 (i=3): User 3 cần thêm 9 − 6 = 3 ≤ 4 → CẤP! Chạy xong giải phóng: Còn lại = 4 + 6 = 10.' },
-        { avail: 12, done: ['U2','U3','U1'], msg: 'Lặp 2 (i=1): User 1 cần thêm 5 − 2 = 3 ≤ 10 → CẤP! Giải phóng: 10 + 2 = 12 băng từ → HỆ THỐNG AN TOÀN!' }
-      ];
-      const unsafeSteps = [
-        { avail: 2, done: [], msg: 'Thử cấp nhầm 2 băng từ còn lại cho User 1...' },
-        { avail: 0, done: [], msg: '⚠️ MẤT AN TOÀN! User 1 hiện có 4/5 băng từ (vẫn thiếu 1), hệ thống còn 0 băng từ. Không User nào chạy xong được → có nguy cơ Tắc nghẽn!' }
-      ];
-      const arr = dlScenario === 'safe' ? safeSteps : unsafeSteps;
-      if (dlStep >= arr.length) dlStep = arr.length - 1;
-      const cur = arr[dlStep];
-
-      document.getElementById('sim-workspace').innerHTML = `
-        <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
-          <h3 class="font-bold text-base">Phòng tránh Tắc nghẽn — Bài toán 12 Băng từ</h3>
-          <div class="flex gap-1.5">
-            <button onclick="dlScenario='safe'; dlStep=0; renderSimDeadlock()" class="px-3 py-1.5 rounded-lg text-xs font-bold ${dlScenario==='safe'?'bg-emerald-600 text-white':'bg-slate-100 dark:bg-slate-800'}">✓ Chạy thuật toán an toàn</button>
-            <button onclick="dlScenario='unsafe'; dlStep=1; renderSimDeadlock()" class="px-3 py-1.5 rounded-lg text-xs font-bold ${dlScenario==='unsafe'?'bg-rose-600 text-white':'bg-slate-100 dark:bg-slate-800'}">⚠️ Thử cấp nhầm User 1</button>
-          </div>
-        </div>
-
-        <div class="flex items-center gap-2 mb-4">
-          <button onclick="dlStep=Math.max(0,dlStep-1); renderSimDeadlock()" class="px-3 py-1.5 rounded-lg bg-slate-100 dark:bg-slate-800 text-xs font-semibold">← Lùi</button>
-          <button onclick="dlStep=Math.min(${arr.length-1},dlStep+1); renderSimDeadlock()" class="px-3 py-1.5 rounded-lg bg-indigo-600 text-white text-xs font-semibold">Bước tiếp →</button>
-          <span class="ml-auto text-xs font-bold">Băng từ còn lại: <span class="text-base ${cur.avail===0?'text-rose-600':'text-emerald-600'}">${cur.avail} / 12</span></span>
-        </div>
-
-        <div class="${dlScenario==='unsafe'&&dlStep===1?'box-trap bg-rose-50 dark:bg-rose-950/30':'box-def bg-blue-50/70 dark:bg-blue-950/30'} p-3.5 rounded-xl text-sm mb-4">${cur.msg}</div>
-
-        ${simpleTable(['Người dùng', 'Yêu cầu (Max)', 'Đã cấp', 'Còn cần (Need)', 'Trạng thái'], [
-          ['User 1', 5, dlScenario==='unsafe'&&dlStep===1?4:2, dlScenario==='unsafe'&&dlStep===1?1:3, cur.done.includes('U1')?'✅ Hoàn tất':'⏳ Đang chờ'],
-          ['User 2', 4, 2, 2, cur.done.includes('U2')?'✅ Hoàn tất':'⏳ Đang chờ'],
-          ['User 3', 9, 6, 3, cur.done.includes('U3')?'✅ Hoàn tất':'⏳ Đang chờ']
-        ])}
-      `;
-    }
-
-    /* --- SIM 5: TÍNH ĐỊA CHỈ PHÂN TRANG & PHÂN ĐOẠN --- */
-    let memSub = 'paging';
-    const PAGE_TBL = [3, 6, 0, 8, 1, 2, 5, 4];
-    const SEG_TBL = [
-      { s:0, l:600, base:220 }, { s:1, l:14, base:3300 },
-      { s:2, l:100, base:90 }, { s:3, l:500, base:1300 }, { s:4, l:50, base:1950 }
-    ];
-    let curPageQ = { p: 5, d: 5000 };
-    let curSegQ = { s: 2, d: 500 };
-
-    function renderSimMem(feedback = '') {
-      let body = '';
-      if (memSub === 'paging') {
-        body = `
-          <p class="text-xs text-slate-500 mb-3">Độ dài trang = <code>2¹³ = 8192 byte</code>. Công thức: <code>Địa chỉ vật lý = f × 8192 + d</code></p>
-          <div class="grid grid-cols-4 sm:grid-cols-8 gap-1.5 mb-4 text-center text-xs">
-            ${PAGE_TBL.map((f,p) => `<div class="p-2 rounded-lg bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700"><div class="text-slate-400">p=${p}</div><div class="font-bold text-indigo-600 dark:text-indigo-400">f=${f}</div></div>`).join('')}
-          </div>
-          <div class="flex flex-wrap gap-1.5 mb-4">
-            <button onclick="curPageQ={p:3,d:100}; renderSimMem()" class="px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-slate-800 text-xs font-semibold">Mẫu 1: &lt;3, 100&gt;</button>
-            <button onclick="curPageQ={p:5,d:5000}; renderSimMem()" class="px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-slate-800 text-xs font-semibold">Mẫu 2: &lt;5, 5000&gt;</button>
-            <button onclick="curPageQ={p:1,d:8191}; renderSimMem()" class="px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-slate-800 text-xs font-semibold">Mẫu 3: &lt;1, 8191&gt;</button>
-            <button onclick="curPageQ={p:Math.floor(Math.random()*8), d:Math.floor(Math.random()*8192)}; renderSimMem()" class="px-2.5 py-1 rounded-lg bg-indigo-50 dark:bg-indigo-950/60 text-indigo-700 dark:text-indigo-300 text-xs font-bold">🎲 Sinh ngẫu nhiên</button>
-          </div>
-          <div class="p-4 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700 space-y-3">
-            <div class="text-sm font-bold">Tính địa chỉ vật lý cho địa chỉ logic: <code class="text-indigo-600 dark:text-indigo-400 text-base">&lt;p = ${curPageQ.p}, d = ${curPageQ.d}&gt;</code></div>
-            <div class="flex flex-col sm:flex-row gap-2">
-              <input id="inp-page-ans" type="number" placeholder="Nhập địa chỉ vật lý..." class="flex-1 px-3 py-2 rounded-xl border dark:bg-slate-900 dark:border-slate-700 text-sm"/>
-              <button onclick="checkPageAns()" class="px-5 py-2 rounded-xl bg-indigo-600 text-white text-sm font-bold hover:bg-indigo-700">Kiểm tra</button>
-            </div>
-            ${feedback}
-          </div>
-        `;
-      } else {
-        body = `
-          <p class="text-xs text-slate-500 mb-3">Nhớ kiểm tra <code>l &gt; d</code> trước! Nếu <code>l &lt; d</code> (hay <code>d ≥ l</code>) → Báo sai số.</p>
-          <div class="mb-4">${simpleTable(['Số đoạn (s)', 'Độ dài đoạn (l)', 'Địa chỉ đầu đoạn (đ)'], SEG_TBL.map(x => [x.s, x.l, x.base]))}</div>
-          <div class="flex flex-wrap gap-1.5 mb-4">
-            ${[[0,430],[1,10],[2,500],[3,400],[4,112]].map(([s,d]) => `<button onclick="curSegQ={s:${s},d:${d}}; renderSimMem()" class="px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-slate-800 text-xs font-semibold">&lt;${s}, ${d}&gt;</button>`).join('')}
-            <button onclick="curSegQ={s:Math.floor(Math.random()*5), d:Math.floor(Math.random()*650)}; renderSimMem()" class="px-2.5 py-1 rounded-lg bg-indigo-50 dark:bg-indigo-950/60 text-indigo-700 dark:text-indigo-300 text-xs font-bold">🎲 Ngẫu nhiên</button>
-          </div>
-          <div class="p-4 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700 space-y-3">
-            <div class="text-sm font-bold">Kiểm tra địa chỉ logic: <code class="text-indigo-600 dark:text-indigo-400 text-base">&lt;s = ${curSegQ.s}, d = ${curSegQ.d}&gt;</code></div>
-            <div class="flex flex-col sm:flex-row gap-2">
-              <input id="inp-seg-ans" type="number" placeholder="Nhập địa chỉ vật lý (nếu hợp lệ)..." class="flex-1 px-3 py-2 rounded-xl border dark:bg-slate-900 dark:border-slate-700 text-sm"/>
-              <button onclick="checkSegAns(false)" class="px-4 py-2 rounded-xl bg-indigo-600 text-white text-xs sm:text-sm font-bold">Kiểm tra Hợp lệ</button>
-              <button onclick="checkSegAns(true)" class="px-4 py-2 rounded-xl bg-rose-600 text-white text-xs sm:text-sm font-bold">Báo Sai số</button>
-            </div>
-            ${feedback}
-          </div>
-        `;
-      }
-      document.getElementById('sim-workspace').innerHTML = `
-        <div class="flex gap-2 mb-4 border-b border-slate-200 dark:border-slate-800 pb-3">
-          <button onclick="memSub='paging'; renderSimMem()" class="px-3.5 py-1.5 rounded-lg text-xs font-bold ${memSub==='paging'?'bg-indigo-600 text-white':'bg-slate-100 dark:bg-slate-800'}">Phân trang (Paging)</button>
-          <button onclick="memSub='seg'; renderSimMem()" class="px-3.5 py-1.5 rounded-lg text-xs font-bold ${memSub==='seg'?'bg-indigo-600 text-white':'bg-slate-100 dark:bg-slate-800'}">Phân đoạn (Segmentation)</button>
-        </div>
-        ${body}
-      `;
-    }
-
-    function checkPageAns() {
-      const f = PAGE_TBL[curPageQ.p];
-      const expected = f * 8192 + curPageQ.d;
-      const val = +(document.getElementById('inp-page-ans').value);
-      const ok = val === expected;
-      renderSimMem(`<div class="p-3 rounded-xl text-xs sm:text-sm font-semibold ${ok?'bg-emerald-100 text-emerald-800 dark:bg-emerald-950/60 dark:text-emerald-300':'bg-rose-100 text-rose-800 dark:bg-rose-950/60 dark:text-rose-300'}">
-        ${ok?'✅ Chính xác!':'❌ Chưa đúng!'} Tra p=${curPageQ.p} → f=${f}. Phép tính: <code>${f} × 8192 + ${curPageQ.d} = ${expected}</code>.
-      </div>`);
-    }
-
-    function checkSegAns(userSaidError) {
-      const seg = SEG_TBL[curSegQ.s];
-      const isValid = curSegQ.d < seg.l;
-      const expected = seg.base + curSegQ.d;
-      let ok = false, msg = '';
-      if (!isValid) {
-        ok = userSaidError;
-        msg = `${ok?'✅ Chuẩn xác!':'❌ Bị dính bẫy rồi!'} Đoạn ${seg.s} có l = ${seg.l} ≤ d = ${curSegQ.d} → <strong>Không nạp được (Sai số)</strong>.`;
-      } else {
-        const val = +(document.getElementById('inp-seg-ans').value);
-        ok = !userSaidError && val === expected;
-        msg = `${ok?'✅ Chính xác!':'❌ Chưa đúng!'} Vì l = ${seg.l} > d = ${curSegQ.d} (Hợp lệ) → <code>${seg.base} + ${curSegQ.d} = ${expected}</code>.`;
-      }
-      renderSimMem(`<div class="p-3 rounded-xl text-xs sm:text-sm font-semibold ${ok?'bg-emerald-100 text-emerald-800 dark:bg-emerald-950/60 dark:text-emerald-300':'bg-rose-100 text-rose-800 dark:bg-rose-950/60 dark:text-rose-300'}">${msg}</div>`);
-    }
-
-    /* --- SIM 6: THAY THẾ TRANG BỘ NHỚ ẢO (FIFO / LRU / OPT) --- */
-    let vmState = {
-      algo: 'fifo',
-      frames: 3,
-      seq: [2, 3, 2, 1, 5, 2, 4, 5, 3, 2, 5, 2],
-      step: 12
-    };
-
-    function computeVM(algo, seq, numFrames) {
-      const frames = Array(numFrames).fill(null);
-      const loadedOrder = []; // for FIFO
-      const lastUsed = {};    // for LRU
-      const cols = [];
-      let compulsory = 0, capacity = 0;
-
-      seq.forEach((page, idx) => {
-        const hitIdx = frames.indexOf(page);
-        let status = 'hit', victim = null, note = `Trang ${page} đã có sẵn trong RAM → Hit (không lỗi).`;
-
-        if (hitIdx === -1) {
-          const emptyIdx = frames.indexOf(null);
-          if (emptyIdx !== -1) {
-            frames[emptyIdx] = page;
-            loadedOrder.push(page);
-            compulsory++;
-            status = 'compulsory';
-            note = `Khung ${emptyIdx} còn trống → Nạp trang ${page} (Lỗi cưỡng bức).`;
-          } else {
-            if (algo === 'fifo') {
-              victim = loadedOrder.shift();
-            } else if (algo === 'lru') {
-              victim = frames.reduce((a, b) => (lastUsed[a] < lastUsed[b] ? a : b));
-            } else if (algo === 'opt') {
-              let farthest = -1;
-              frames.forEach(f => {
-                const nextPos = seq.indexOf(f, idx + 1);
-                if (nextPos === -1) { victim = f; farthest = Infinity; }
-                else if (nextPos > farthest) { farthest = nextPos; victim = f; }
-              });
-            }
-            const vIdx = frames.indexOf(victim);
-            frames[vIdx] = page;
-            if (algo === 'fifo') loadedOrder.push(page);
-            capacity++;
-            status = 'replace';
-            note = `RAM đầy! Chọn thay trang nạn nhân ${victim} bằng trang ${page} (Lỗi trang đầy).`;
-          }
-        }
-        lastUsed[page] = idx;
-        cols.push({ page, frames: [...frames], status, victim, note });
       });
-      return { cols, compulsory, capacity, total: compulsory + capacity };
-    }
 
-    function applyVmInput() {
-      const raw = document.getElementById('vm-seq-inp').value;
-      const arr = raw.split(/[\s,;]+/).map(Number).filter(n => !isNaN(n));
-      if (arr.length > 0) vmState.seq = arr;
-      vmState.frames = Math.min(4, Math.max(2, +document.getElementById('vm-fr-inp').value || 3));
-      vmState.step = vmState.seq.length;
-      renderSimVM();
-    }
-
-    function renderSimVM() {
-      const res = computeVM(vmState.algo, vmState.seq, vmState.frames);
-      if (vmState.step > res.cols.length) vmState.step = res.cols.length;
-      const vis = res.cols.slice(0, vmState.step);
-      const cur = vis[vis.length - 1];
-
-      document.getElementById('sim-workspace').innerHTML = `
-        <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
-          <div class="flex gap-1.5">
-            ${[['fifo','FIFO'],['lru','LRU'],['opt','OPT (Tối ưu)']].map(([k,lbl]) => `
-              <button onclick="vmState.algo='${k}'; vmState.step=vmState.seq.length; renderSimVM()" class="px-3 py-1.5 rounded-lg text-xs font-bold border ${vmState.algo===k?'bg-indigo-600 text-white border-indigo-600':'bg-slate-50 dark:bg-slate-800 border-slate-200 dark:border-slate-700'}">${lbl}</button>
-            `).join('')}
-          </div>
-          <div class="flex items-center gap-1.5 text-xs">
-            <input id="vm-seq-inp" value="${vmState.seq.join(' ')}" class="w-36 sm:w-48 px-2 py-1 rounded-lg border dark:bg-slate-950 dark:border-slate-700" title="Chuỗi truy nhập"/>
-            <input id="vm-fr-inp" type="number" min="2" max="4" value="${vmState.frames}" class="w-12 px-2 py-1 rounded-lg border dark:bg-slate-950 dark:border-slate-700" title="Số khung"/>
-            <button onclick="applyVmInput()" class="px-2.5 py-1 rounded-lg bg-slate-200 dark:bg-slate-700 font-bold">Đổi</button>
-          </div>
-        </div>
-
-        <!-- Counters -->
-        <div class="grid grid-cols-3 gap-2 mb-4 text-center">
-          <div class="p-2.5 rounded-xl bg-amber-50 dark:bg-amber-950/30 border border-amber-200 dark:border-amber-800">
-            <div class="text-[11px] text-amber-700 dark:text-amber-300 font-semibold">Lỗi cưỡng bức</div>
-            <div class="text-lg font-extrabold text-amber-600">${res.compulsory}</div>
-          </div>
-          <div class="p-2.5 rounded-xl bg-rose-50 dark:bg-rose-950/30 border border-rose-200 dark:border-rose-800">
-            <div class="text-[11px] text-rose-700 dark:text-rose-300 font-semibold">Lỗi trang đầy (thay)</div>
-            <div class="text-lg font-extrabold text-rose-600">${res.capacity}</div>
-          </div>
-          <div class="p-2.5 rounded-xl bg-indigo-50 dark:bg-indigo-950/30 border border-indigo-200 dark:border-indigo-800">
-            <div class="text-[11px] text-indigo-700 dark:text-indigo-300 font-semibold">Tổng lỗi trang</div>
-            <div class="text-lg font-extrabold text-indigo-600">${res.total}</div>
-          </div>
-        </div>
-
-        <div class="flex flex-wrap items-center gap-2 mb-3">
-          <button onclick="vmState.step=Math.max(1,vmState.step-1); renderSimVM()" class="px-3 py-1.5 rounded-lg bg-slate-100 dark:bg-slate-800 text-xs font-semibold">← Lùi</button>
-          <button onclick="vmState.step=Math.min(${res.cols.length},vmState.step+1); renderSimVM()" class="px-3 py-1.5 rounded-lg bg-indigo-600 text-white text-xs font-semibold">Bước tiếp →</button>
-          <button onclick="vmState.step=1; renderSimVM()" class="px-3 py-1.5 rounded-lg bg-slate-100 dark:bg-slate-800 text-xs font-semibold">Reset</button>
-          <button onclick="vmState.step=${res.cols.length}; renderSimVM()" class="px-3 py-1.5 rounded-lg bg-slate-100 dark:bg-slate-800 text-xs font-semibold">Chạy hết</button>
-          <span class="ml-auto text-xs font-semibold text-slate-500">Bước ${vmState.step}/${res.cols.length}</span>
-        </div>
-
-        <!-- Matrix Table -->
-        <div class="overflow-x-auto tbl-scroll rounded-xl border border-slate-200 dark:border-slate-800 mb-4">
-          <table class="w-full text-center text-xs border-collapse">
-            <thead class="bg-slate-100 dark:bg-slate-800">
-              <tr>
-                <th class="px-2.5 py-2 text-left">Chuỗi</th>
-                ${vis.map(c => `<th class="px-2.5 py-2 font-extrabold text-indigo-600 dark:text-indigo-400">${c.page}</th>`).join('')}
-              </tr>
-            </thead>
-            <tbody class="divide-y divide-slate-200 dark:divide-slate-800">
-              ${Array.from({length: vmState.frames}).map((_, rIdx) => `
-                <tr>
-                  <td class="px-2.5 py-2 text-left font-semibold text-slate-500 whitespace-nowrap">Khung ${rIdx}</td>
-                  ${vis.map(c => `<td class="px-2.5 py-2 font-bold ${c.frames[rIdx]===c.page && c.status!=='hit' ? (c.status==='compulsory'?'bg-amber-100 dark:bg-amber-900/40 text-amber-800 dark:text-amber-200':'bg-rose-100 dark:bg-rose-900/40 text-rose-800 dark:text-rose-200') : ''}">${c.frames[rIdx] ?? '—'}</td>`).join('')}
-                </tr>
-              `).join('')}
-              <tr class="bg-slate-50 dark:bg-slate-800/40">
-                <td class="px-2.5 py-2 text-left font-semibold text-slate-500">Kết quả</td>
-                ${vis.map(c => `<td class="px-1.5 py-2 text-[10px] font-bold">${c.status==='hit'?'<span class="text-emerald-600">Hit</span>':c.status==='compulsory'?'<span class="text-amber-600">Cưỡng bức</span>':'<span class="text-rose-600">Thay</span>'}</td>`).join('')}
-              </tr>
-            </tbody>
-          </table>
-        </div>
-
-        <div class="${cur.status==='replace'?'box-trap bg-rose-50 dark:bg-rose-950/30':cur.status==='compulsory'?'box-oral bg-amber-50 dark:bg-amber-950/30':'box-def bg-blue-50/70 dark:bg-blue-950/30'} p-3.5 rounded-xl text-sm">
-          <strong>Bước ${vmState.step} (Truy cập trang ${cur.page}):</strong> ${cur.note}
-        </div>
-      `;
+      container.innerHTML = html || `<div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-10 text-center text-sm text-emerald-600 font-semibold">🎉 Tuyệt vời! Bạn đã học xong hết các mục trong bộ lọc này.</div>`;
     }
 
     /* =========================================================================
-       6. TAB 3: VẤN ĐÁP (36 FLASHCARDS + MOCK EXAM)
+       5. TAB 3: 6 INTERACTIVE SIMULATIONS
     ========================================================================= */
-    const FLASHCARDS = [
-      // Ch 1 (6)
-      { id:'f1', ch:1, q:'CPU gồm 2 bộ phận chính nào? Chức năng của từng bộ phận?', a:'• <strong>ALU (Bộ logic & số học):</strong> Thực hiện các phép toán số học và logic.<br>• <strong>CU (Bộ điều khiển):</strong> Điều phối luồng dữ liệu và lệnh.', kw:'ALU, CU, bộ não máy tính' },
-      { id:'f2', ch:1, q:'Phần mềm máy tính được chia thành mấy lớp? Kể tên từ thấp đến cao.', a:'Chia 3 lớp:<br>1. Chương trình điều khiển thiết bị (Driver)<br>2. Hệ điều hành (OS)<br>3. Chương trình ứng dụng.', kw:'Driver, OS, Ứng dụng' },
-      { id:'f3', ch:1, q:'Driver (trình điều khiển thiết bị) nằm ở đâu và có vai trò gì?', a:'• Là lớp trung gian làm việc trực tiếp với phần cứng.<br>• Nạp trong ROM trên Mainboard/Card mở rộng hoặc tích hợp trong HĐH tải khi khởi động.', kw:'trực tiếp phần cứng, trung gian, ROM' },
-      { id:'f4', ch:1, q:'Chương trình ứng dụng có giao tiếp trực tiếp với phần cứng không? Tại sao?', a:'• <strong>Không.</strong> Phải thông qua HĐH (qua API).<br>• Giúp HĐH quản lý tài nguyên tránh xung đột và đảm bảo bảo mật, ổn định.', kw:'API, quản lý tài nguyên, bảo mật' },
-      { id:'f5', ch:1, q:'Nêu mối liên hệ phát triển giữa phần cứng và phần mềm qua các thời kỳ?', a:'• Phần cứng tăng tốc độ & lưu trữ → phần mềm mới được thiết kế để tận dụng.<br>• Phần mềm mới không chạy chính xác trên hệ cũ → phải thay thế hệ thống cũ.', kw:'tận dụng tốc độ, không tương thích hệ cũ' },
-      { id:'f6', ch:1, q:'Người dùng tương tác với hệ thống máy tính theo những cách nào?', a:'• Trực tiếp qua ứng dụng (GUI) hoặc giao diện hệ thống (desktop, command line).<br>• Thông qua thiết bị vật lý vào/ra (bàn phím, chuột, màn hình).', kw:'GUI, Command line, thiết bị I/O' },
-
-      // Ch 2 (10)
-      { id:'f7', ch:2, q:'Định nghĩa Hệ điều hành và nêu 2 mục tiêu lớn nhất của nó?', a:'• Chương trình trung gian giữa phần cứng và người dùng.<br>• Mục tiêu 1: Giúp người dùng dễ sử dụng (Command & GUI).<br>• Mục tiêu 2: Quản lý, cấp phát tài nguyên hiệu quả (RAM hữu hạn, tiến trình lớn).', kw:'trung gian, Command/GUI, Size(Mem) hữu hạn' },
-      { id:'f8', ch:2, q:'Nguyên lý tương đối trong định vị là gì? Lợi ích của nó?', a:'• Dùng địa chỉ tương đối (cách điểm đầu bao nhiêu ô) thay vì địa chỉ tuyệt đối.<br>• Lợi ích: Chương trình nạp được vào bất kỳ vùng nhớ nào, dễ quản lý bộ nhớ, hỗ trợ đa nhiệm.', kw:'địa chỉ tương đối, linh hoạt, đa nhiệm' },
-      { id:'f9', ch:2, q:'Nguyên lý bảng tham số điều khiển và nguyên lý giá trị chuẩn có ích gì?', a:'• Bảng tham số: Thay đổi cấu hình linh hoạt mà không cần sửa mã nguồn.<br>• Giá trị chuẩn: Thiết lập mặc định giúp nhất quán, giảm sai sót.', kw:'không sửa mã nguồn, giá trị mặc định' },
-      { id:'f10', ch:2, q:'Spooling là gì? Tại sao hệ thống cần Spooling?', a:'• Simultaneous Peripheral Operation On Line: Lưu dữ liệu ra bộ nhớ đệm (buffer) trước khi đẩy ra thiết bị chậm (như máy in).<br>• Giúp CPU không phải đứng chờ thiết bị ngoại vi mà đi làm việc khác ngay.', kw:'buffer, bộ nhớ đệm, CPU không chờ' },
-      { id:'f11', ch:2, q:'Hệ thống Đa chương (Multiprogramming) khác gì Hệ thống Chia sẻ thời gian (Đa nhiệm)?', a:'• <strong>Đa chương:</strong> Chỉ đổi tiến trình khi tiến trình hiện tại chờ I/O (tối ưu CPU).<br>• <strong>Đa nhiệm:</strong> Cắt thời gian thành lát nhỏ (time slice, VD 100ms), hết giờ là đổi dù chưa xong (tăng tương tác người dùng).', kw:'chờ I/O vs time slice, tương tác user' },
-      { id:'f12', ch:2, q:'Hệ thống Đa xử lý (Song song) khác gì Hệ thống Phân tán?', a:'• <strong>Đa xử lý:</strong> Nhiều CPU trong 1 máy, chia sẻ bộ nhớ vật lý chung.<br>• <strong>Phân tán:</strong> Nhiều máy tính độc lập nối mạng, mỗi máy có CPU & bộ nhớ riêng, dễ mở rộng.', kw:'chia sẻ bộ nhớ vs bộ nhớ riêng qua mạng' },
-      { id:'f13', ch:2, q:'Phân biệt Hard real-time và Soft real-time?', a:'• <strong>Hard real-time:</strong> Không được trễ dù chút ít, hạn chế/không dùng bộ nhớ phụ (y tế, công nghiệp, robotics).<br>• <strong>Soft real-time:</strong> Mềm dẻo hơn, chấp nhận trễ nhỏ (multimedia, VR).', kw:'nghiêm ngặt, không bộ nhớ phụ vs mềm dẻo' },
-      { id:'f14', ch:2, q:'Kể tên 8 thành phần chính của Hệ điều hành?', a:'1. Quản lý quá trình • 2. Quản lý bộ nhớ chính • 3. Quản lý file • 4. Quản lý I/O • 5. Quản lý lưu trữ thứ cấp • 6. Hệ thống bảo vệ • 7. Thông dịch lệnh • 8. Hệ thống mạng.', kw:'quá trình, bộ nhớ, file, I/O, thứ cấp, bảo vệ, shell, mạng' },
-      { id:'f15', ch:2, q:'So sánh cấu trúc Monolithic (MS-DOS), Phân tầng (THE) và Vi nhân (Microkernel)?', a:'• <strong>Monolithic:</strong> Gom chung 1 khối → bảo mật kém, khó sửa.<br>• <strong>Phân tầng:</strong> Chia lớp, lớp trên chỉ gọi lớp dưới → dễ debug.<br>• <strong>Vi nhân:</strong> Đẩy bớt chức năng ra user space, giao tiếp qua truyền thông điệp → dễ mở rộng.', kw:'1 khối, gọi lớp dưới, user space & truyền thông điệp' },
-      { id:'f16', ch:2, q:'Máy ảo là gì? Phần nào phức tạp nhất khi xây dựng máy ảo?', a:'• Bản sao ảo chính xác phần cứng thực để chạy HĐH khác.<br>• Phức tạp nhất là <strong>hệ thống đĩa</strong> (VD: 3 bộ điều khiển đĩa nhưng tạo 7 máy ảo → phải xây hệ đĩa ảo).', kw:'bản sao phần cứng, hệ thống đĩa ảo' },
-
-      // Ch 3 (11)
-      { id:'f17', ch:3, q:'Chương trình (Program) khác gì Tiến trình (Process)?', a:'• <strong>Chương trình:</strong> Thực thể thụ động, nằm trên ổ cứng.<br>• <strong>Tiến trình:</strong> Thực thể hoạt động (đang chạy), nằm trong RAM, có con trỏ lệnh, thanh ghi, biến và PCB.', kw:'thụ động ổ cứng vs hoạt động RAM' },
-      { id:'f18', ch:3, q:'Tiến trình song song độc lập có chạy song song được không?', a:'• <strong>CÓ!</strong> Nó nằm trong nhóm tiến trình song song, hoạt động song song với tiến trình khác nhưng không có quan hệ trao đổi thông tin.', kw:'hoạt động song song, không quan hệ thông tin' },
-      { id:'f19', ch:3, q:'PCB (Process Control Block) là gì? HĐH làm gì với PCB khi tạo và hủy tiến trình?', a:'• Là cấu trúc dữ liệu trong nhân lưu toàn bộ thông tin quản lý tiến trình ("hồ sơ" tiến trình).<br>• Khi tạo: khởi tạo PCB; khi kết thúc: hủy PCB và thu hồi tài nguyên.', kw:'cấu trúc dữ liệu, hồ sơ tiến trình' },
-      { id:'f20', ch:3, q:'Tại sao tiến trình ở trạng thái Bị chặn không được nhảy thẳng sang Thực hiện?', a:'• Vì khi nhận đủ tài nguyên I/O, CPU có thể đang bận chạy tiến trình khác → bắt buộc phải quay về <strong>Sẵn sàng</strong> chờ bộ điều phối cấp CPU.', kw:'bắt buộc về Sẵn sàng, chờ CPU' },
-      { id:'f21', ch:3, q:'Phân biệt Thời gian chờ và Thời gian lưu lại (Turnaround Time)?', a:'• <strong>Tg chờ:</strong> Tổng thời gian đợi CPU (<code>Tg kết thúc − Tg thực hiện − Tg nạp</code>).<br>• <strong>Tg lưu lại:</strong> Tổng thời gian từ lúc nạp đến lúc xong (<code>Tg kết thúc − Tg nạp</code> = Tg chờ + Tg thực hiện).', kw:'Tg kết thúc - Tg nạp, Turnaround' },
-      { id:'f22', ch:3, q:'Nhược điểm lớn nhất của thuật toán điều phối FCFS là gì?', a:'• Thời gian chờ TB không cực tiểu, dễ bị <strong>tích lũy thời gian chờ</strong> (tiến trình ngắn phải đợi tiến trình dài), không hợp hệ chia sẻ thời gian.', kw:'tích lũy thời gian chờ, độc quyền' },
-      { id:'f23', ch:3, q:'SJF Độc quyền khác gì SJF Không độc quyền?', a:'• <strong>Độc quyền:</strong> Đã chạy thì chạy tới khi xong, không nhường CPU.<br>• <strong>Không độc quyền:</strong> Nếu tiến trình mới đến có thời gian thực hiện ngắn hơn thời gian còn lại của tiến trình đang chạy → phải nhường CPU.', kw:'nhường CPU, thời gian còn lại ngắn hơn' },
-      { id:'f24', ch:3, q:'Tài nguyên găng là gì? Giải thích lỗi trong bài toán rút tiền 800k.', a:'• Tài nguyên dùng chung nhưng không truy cập đồng thời được.<br>• Lỗi rút tiền do 2 thao tác <em>kiểm tra số dư</em> và <em>trừ tiền</em> bị tách rời khi chuyển CPU giữa P1 và P2 → số dư âm -100k.', kw:'loại trừ lẫn nhau, tách rời kiểm tra & rút' },
-      { id:'f25', ch:3, q:'Trong phương pháp đèn báo (Semaphore), biến s = 1, s = 0, s < 0 có ý nghĩa gì?', a:'• <code>s = 1</code>: Tài nguyên đang rảnh.<br>• <code>s = 0</code>: Tài nguyên đang bận (không ai chờ).<br>• <code>s &lt; 0</code>: Tài nguyên đang bận và có <strong>|s| tiến trình</strong> đang nằm trong hàng đợi.', kw:'s=1 rảnh, s=0 bận, s<0 có |s| chờ' },
-      { id:'f26', ch:3, q:'Nêu 4 điều kiện sinh ra Tắc nghẽn (Deadlock)?', a:'1. Độc quyền sử dụng tài nguyên.<br>2. Giữ tài nguyên đã cấp và yêu cầu thêm.<br>3. Không giải phóng tài nguyên khi chưa xong.<br>4. Chờ tạo thành vòng khép kín.', kw:'độc quyền, giữ và chờ, không thu hồi, vòng khép kín' },
-      { id:'f27', ch:3, q:'Phân biệt Phòng ngừa, Phòng tránh và Nhận biết tắc nghẽn?', a:'• <strong>Phòng ngừa:</strong> Triệt tiêu 1 trong 4 điều kiện.<br>• <strong>Phòng tránh:</strong> Kiểm tra trạng thái an toàn trước khi cấp (mọi <code>finish[i]==true</code>).<br>• <strong>Nhận biết:</strong> Để xảy ra rồi chạy thuật toán tìm các <code>finish[i]==false</code> để loại bỏ.', kw:'triệt tiêu điều kiện, trạng thái an toàn, loại bỏ' },
-
-      // Ch 4 (9)
-      { id:'f28', ch:4, q:'Quy luật của tháp phân cấp bộ nhớ từ L0 đến L5 là gì?', a:'• Từ L0 (Register) → L1,L2 (SRAM) → L3 (DRAM) → L4 (HDD) → L5 (Tape): <strong>Tốc độ giảm dần, dung lượng tăng dần</strong>.', kw:'L0→L5, tốc độ giảm, dung lượng tăng' },
-      { id:'f29', ch:4, q:'Phân biệt Địa chỉ logic và Địa chỉ vật lý?', a:'• <strong>Địa chỉ logic:</strong> Do CPU/chương trình sinh ra khi chạy.<br>• <strong>Địa chỉ vật lý:</strong> Địa chỉ thật trong RAM do bộ <strong>MMU</strong> chuyển đổi từ địa chỉ logic sang.', kw:'CPU sinh ra, RAM thật, MMU' },
-      { id:'f30', ch:4, q:'Phân mảnh nội vi là gì? So sánh First Fit, Best Fit, Worst Fit?', a:'• <strong>Phân mảnh nội vi:</strong> Bộ nhớ thừa bên trong khối đã cấp cho tiến trình nhưng không dùng hết.<br>• <strong>First Fit:</strong> Vùng trống đầu tiên đủ; <strong>Best Fit:</strong> Vừa vặn nhất; <strong>Worst Fit:</strong> Lớn nhất.', kw:'thừa bên trong khối, đầu tiên / vừa nhất / lớn nhất' },
-      { id:'f31', ch:4, q:'Phân trang (Paging) khác gì Phân đoạn (Segmentation)?', a:'• <strong>Phân trang:</strong> Chia khối kích thước <em>bằng nhau</em> (trang/khung); tính <code>f × độ dài trang + d</code>.<br>• <strong>Phân đoạn:</strong> Chia đoạn kích thước <em>không bằng nhau</em>; phải kiểm tra <code>l &gt; d</code> rồi tính <code>đ + d</code>.', kw:'bằng nhau vs không bằng nhau, kiểm tra l > d' },
-      { id:'f32', ch:4, q:'Trong Phân đoạn, nếu độ lệch d lớn hơn độ dài đoạn l thì chuyện gì xảy ra?', a:'• Báo <strong>sai số / không nạp được</strong> (vì truy cập vượt quá phạm vi hợp lệ của đoạn đó).', kw:'sai số, vượt giới hạn đoạn' },
-      { id:'f33', ch:4, q:'Vùng nhớ ảo (Virtual Memory) là gì? Ưu và nhược điểm?', a:'• Dùng bộ nhớ phụ (swapping) kết hợp RAM để chạy tiến trình mà không cần nạp hết vào RAM.<br>• Ưu: Chạy chương trình lớn hơn RAM thật. Nhược: Khó cài đặt, dễ giảm hiệu năng nếu thiếu thận trọng.', kw:'không nạp toàn bộ, lớn hơn RAM vật lý' },
-      { id:'f34', ch:4, q:'Trong bảng trang bộ nhớ ảo, Bit V = 1 và V = 0 có ý nghĩa gì?', a:'• <strong>V = 1 (Valid):</strong> Trang đang nằm trong RAM.<br>• <strong>V = 0 (Invalid):</strong> Trang chưa có trong RAM (nằm ở đĩa hoặc không hợp lệ) → truy xuất sẽ gây <strong>Lỗi trang (Page Fault)</strong>.', kw:'V=1 ở RAM, V=0 gây Page Fault' },
-      { id:'f35', ch:4, q:'Dirty bit (bit cập nhật) dùng để làm gì khi thay thế trang?', a:'• Phần cứng đặt = 1 nếu trang đã bị sửa đổi → khi thay thế <strong>phải ghi lại xuống đĩa</strong>.<br>• Nếu = 0 (chưa sửa) → bỏ qua không cần ghi xuống đĩa, giúp giảm số lần chuyển trang.', kw:'=1 phải ghi đĩa, =0 bỏ qua, giảm chuyển trang' },
-      { id:'f36', ch:4, q:'Tại sao với chuỗi 2 3 2 1 5 2 4 5 3 2 5 2 (3 khung), FIFO lại có 9 lỗi (3 + 6)?', a:'• <strong>3 lỗi cưỡng bức:</strong> 3 lần nạp đầu tiên khi khung trang còn trống (2, 3, 1).<br>• <strong>6 lỗi trang đầy:</strong> 6 lần RAM đầy phải đẩy trang nạp trước ra để thay trang mới.<br>• Tổng = 3 + 6 = 9 lỗi (tương tự LRU: 3+4=7, OPT: 3+3=6).', kw:'3 lỗi cưỡng bức, 6 lỗi trang đầy' }
-    ];
-
-    let fcFilter = 'all', fcIdx = 0, fcFlipped = false;
-
-    function getFilteredCards() {
-      return FLASHCARDS.filter(c => {
-        if (fcFilter === 'all') return true;
-        if (fcFilter === 'review') return appState.fcStatus[c.id] === 'review';
-        return c.ch === fcFilter;
-      });
-    }
-
-    function setFcFilter(f) {
-      fcFilter = f; fcIdx = 0; fcFlipped = false;
-      renderFlashcards();
-    }
-
-    function renderFlashcards() {
-      document.querySelectorAll('.fc-filter-btn').forEach(btn => {
-        const active = String(btn.dataset.fc) === String(fcFilter);
-        btn.className = `fc-filter-btn px-3 py-1.5 rounded-lg text-xs font-semibold border transition ${
-          active ? 'bg-indigo-600 text-white border-indigo-600' : 'bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-800 text-slate-600 dark:text-slate-300'
-        }`;
-      });
-
-      const doneTotal = FLASHCARDS.filter(c => appState.fcStatus[c.id] === 'done').length;
-      document.getElementById('fc-stats').textContent = `Đã thuộc: ${doneTotal}/${FLASHCARDS.length} thẻ`;
-
-      const list = getFilteredCards();
-      const stage = document.getElementById('fc-stage');
-      if (list.length === 0) {
-        stage.innerHTML = `<div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-10 text-center text-sm text-slate-400">Chưa có thẻ nào trong mục lọc này.</div>`;
-        return;
-      }
-      if (fcIdx >= list.length) fcIdx = 0;
-      const card = list[fcIdx];
-      const st = appState.fcStatus[card.id] || '';
-
-      stage.innerHTML = `
-        <div class="perspective cursor-pointer" onclick="fcFlipped=!fcFlipped; document.getElementById('fc-inner').classList.toggle('rotate-y-180', fcFlipped)">
-          <div id="fc-inner" class="preserve-3d relative w-full min-h-[270px] sm:min-h-[290px] ${fcFlipped?'rotate-y-180':''}">
-            <!-- Front -->
-            <div class="backface-hidden absolute inset-0 bg-white dark:bg-slate-900 rounded-2xl border-2 border-slate-200 dark:border-slate-800 p-6 sm:p-8 shadow-sm flex flex-col justify-between">
-              <div class="flex items-center justify-between text-xs font-bold">
-                <span class="px-2.5 py-1 rounded-lg bg-indigo-50 dark:bg-indigo-950/60 text-indigo-700 dark:text-indigo-300">Chương ${card.ch}</span>
-                <span class="text-slate-400">Thẻ ${fcIdx+1} / ${list.length}</span>
-              </div>
-              <div class="text-center my-4">
-                <div class="text-lg sm:text-xl font-extrabold leading-snug">${card.q}</div>
-              </div>
-              <div class="text-center text-xs text-slate-400 font-medium">👆 Tập nói thành tiếng rồi bấm vào thẻ để lật đáp án</div>
-            </div>
-            <!-- Back -->
-            <div class="backface-hidden rotate-y-180 absolute inset-0 bg-indigo-50/40 dark:bg-slate-900 rounded-2xl border-2 border-indigo-400 dark:border-indigo-700 p-6 sm:p-8 shadow-sm flex flex-col justify-between overflow-y-auto">
-              <div class="text-xs font-bold text-indigo-600 dark:text-indigo-400 uppercase tracking-wide">Gợi ý dàn ý trả lời</div>
-              <div class="text-sm sm:text-base leading-relaxed my-3">${card.a}</div>
-              <div class="p-2.5 rounded-xl bg-amber-100/70 dark:bg-amber-950/40 text-xs text-amber-900 dark:text-amber-200">
-                <strong>🔑 Từ khóa bắt buộc:</strong> ${card.kw}
-              </div>
-            </div>
-          </div>
-        </div>
-
-        <div class="mt-4 flex flex-wrap items-center justify-between gap-2">
-          <div class="flex gap-2">
-            <button onclick="fcIdx=(fcIdx-1+${list.length})%${list.length}; fcFlipped=false; renderFlashcards()" class="px-4 py-2.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-xs sm:text-sm font-semibold">← Trước</button>
-            <button onclick="fcIdx=(fcIdx+1)%${list.length}; fcFlipped=false; renderFlashcards()" class="px-4 py-2.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-xs sm:text-sm font-semibold">Tiếp →</button>
-          </div>
-          <div class="flex gap-2">
-            <button onclick="markFc('${card.id}','review')" class="px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-semibold border transition ${st==='review'?'bg-amber-500 text-white border-amber-500':'bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-800'}">⭐ Cần ôn lại</button>
-            <button onclick="markFc('${card.id}','done')" class="px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-semibold border transition ${st==='done'?'bg-emerald-600 text-white border-emerald-600':'bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-800'}">✓ Đã thuộc</button>
-          </div>
-        </div>
-      `;
-    }
-
-    function markFc(id, st) {
-      appState.fcStatus[id] = appState.fcStatus[id] === st ? '' : st;
-      saveState();
-      renderFlashcards();
-    }
-
-    /* --- MOCK EXAM --- */
-    let timerSec = 600, timerInterval = null;
-    function updateTimerUI() {
-      const m = String(Math.floor(timerSec / 60)).padStart(2, '0');
-      const s = String(timerSec % 60).padStart(2, '0');
-      document.getElementById('exam-timer').textContent = `${m}:${s}`;
-    }
-    function toggleTimer() {
-      const btn = document.getElementById('btn-timer-toggle');
-      if (timerInterval) {
-        clearInterval(timerInterval); timerInterval = null;
-        btn.textContent = 'Tiếp tục';
-      } else {
-        btn.textContent = 'Tạm dừng';
-        timerInterval = setInterval(() => {
-          if (timerSec > 0) { timerSec--; updateTimerUI(); }
-          else { clearInterval(timerInterval); timerInterval = null; btn.textContent = 'Hết giờ'; }
-        }, 1000);
-      }
-    }
-    function resetTimer() {
-      clearInterval(timerInterval); timerInterval = null;
-      timerSec = 600; updateTimerUI();
-      document.getElementById('btn-timer-toggle').textContent = 'Bắt đầu';
-    }
-
-    const EXAM_PRACTICE = [
-      { q:'Cho 3 tiến trình P1(nạp 0, th/h 8), P2(1, 4), P3(3, 1). Hãy vẽ trục thời gian và tính Thời gian chờ TB theo thuật toán SJF Không độc quyền.', a:'P1(0→1) → P2(1→3) → P3(3→4 kt) → P2(4→6 kt) → P1(6→13 kt). Tg chờ: P1=5, P2=1, P3=0 → Tg chờ TB = 6/3 = 2 ms.' },
-      { q:'Cho bảng đoạn: Đoạn 0 (l=600, đ=220), Đoạn 2 (l=100, đ=90). Tính địa chỉ vật lý của <0, 430> và <2, 500>.', a:'• <0, 430>: l=600 > d=430 → 220 + 430 = 650.<br>• <2, 500>: l=100 < d=500 → Không nạp được (Sai số).' },
-      { q:'Cho chuỗi truy nhập trang 2 3 2 1 5 2 4 5 3 2 5 2 với 3 khung trang. Nêu số lỗi cưỡng bức, lỗi trang đầy và tổng lỗi trang của LRU.', a:'LRU có 3 lỗi cưỡng bức (2, 3, 1) + 4 lỗi trang đầy = 7 lỗi trang.' },
-      { q:'Hệ thống có 12 băng từ, User 1 (5/2), User 2 (4/2), User 3 (9/6), còn lại 2. Giải thích tại sao cấp cho User 1 thì mất an toàn, còn cấp cho User 2 thì an toàn?', a:'Cấp cho User 1 thì có 4/5 vẫn thiếu, hệ thống còn 0 → mất an toàn. Cấp cho User 2 (cần 2 ≤ 2) xong thu hồi 4 → cấp User 3 (cần 3 ≤ 4) thu hồi 10 → cấp User 1 thu hồi đủ 12 → An toàn.' }
-    ];
-
-    function drawExam() {
-      const c12 = FLASHCARDS.filter(c => c.ch <= 2);
-      const c34 = FLASHCARDS.filter(c => c.ch >= 3);
-      const q1 = c12[Math.floor(Math.random() * c12.length)];
-      const q2 = c34[Math.floor(Math.random() * c34.length)];
-      const q3 = EXAM_PRACTICE[Math.floor(Math.random() * EXAM_PRACTICE.length)];
-
-      const items = [
-        { label: 'Câu 1 — Lý thuyết (Ch.1–2)', q: q1.q, a: `${q1.a}<br><span class="text-xs text-amber-600 dark:text-amber-400">🔑 Từ khóa: ${q1.kw}</span>` },
-        { label: 'Câu 2 — Cơ chế / So sánh (Ch.3–4)', q: q2.q, a: `${q2.a}<br><span class="text-xs text-amber-600 dark:text-amber-400">🔑 Từ khóa: ${q2.kw}</span>` },
-        { label: 'Câu 3 — Bài tập / Tình huống', q: q3.q, a: q3.a }
-      ];
-
-      document.getElementById('exam-questions').innerHTML = items.map((it, i) => `
-        <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-5 space-y-3">
-          <div class="text-xs font-bold text-indigo-600 dark:text-indigo-400 uppercase">${it.label}</div>
-          <div class="font-bold text-sm sm:text-base">${it.q}</div>
-          <details class="rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700">
-            <summary class="cursor-pointer px-3.5 py-2 text-xs font-semibold text-slate-600 dark:text-slate-300">👁️ Xem gợi ý dàn ý trả lời</summary>
-            <div class="px-3.5 pb-3 pt-1 text-sm leading-relaxed border-t border-slate-200 dark:border-slate-700">${it.a}</div>
-          </details>
-        </div>
-      `).join('');
-    }
-
-    function switchOralMode(mode) {
-      document.getElementById('oral-cards-view').classList.toggle('hidden', mode !== 'cards');
-      document.getElementById('oral-exam-view').classList.toggle('hidden', mode !== 'exam');
-      document.getElementById('oral-btn-cards').className = `px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition ${mode==='cards'?'bg-white dark:bg-slate-900 shadow-sm text-indigo-600 dark:text-indigo-400':'text-slate-600 dark:text-slate-400'}`;
-      document.getElementById('oral-btn-exam').className = `px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition ${mode==='exam'?'bg-white dark:bg-slate-900 shadow-sm text-indigo-600 dark:text-indigo-400':'text-slate-600 dark:text-slate-400'}`;
-      if (mode === 'cards') renderFlashcards();
-      else if (!document.getElementById('exam-questions').innerHTML) drawExam();
-    }
-
-    /* =========================================================================
-       7. ROADMAP MODAL (6 BUỔI SÁNG)
-    ========================================================================= */
-    const ROADMAP = [
-      { id:'s1', title:'Buổi 1 — Chương 1 & Chương 2', desc:'Đọc hiểu & so sánh các cặp khái niệm (Đa chương vs Đa nhiệm, Đa xử lý vs Phân tán, 4 cấu trúc HĐH). Dành 1 tiếng cuối tự nói thành tiếng.' },
-      { id:'s2', title:'Buổi 2 — Chương 3 (Mục 3.1 – 3.6)', desc:'Khái niệm tiến trình, PCB, sơ đồ 5 trạng thái và tự vẽ/tính lại FCFS, RR (q=4ms), SJF (độc quyền & không độc quyền).' },
-      { id:'s3', title:'Buổi 3 — Chương 3 (Mục 3.7 – 3.9)', desc:'Đồng bộ hóa (rút tiền 800k), chạy tay bảng Đèn báo 6 tiến trình A–F, 4 điều kiện tắc nghẽn & bài toán 12 băng từ.' },
-      { id:'s4', title:'Buổi 4 — Chương 4 (Toàn bộ)', desc:'Tháp bộ nhớ, First/Best/Worst Fit, Phân mảnh nội vi, luyện tính Phân trang & Phân đoạn (check l > d), Vùng nhớ ảo & FIFO/LRU/OPT.' },
-      { id:'s5', title:'Buổi 5 — Tổng ôn & Ghép nối', desc:'Tự chạy lại toàn bộ 6 mô phỏng không nhìn tài liệu + rà soát các thẻ đánh dấu "Cần ôn lại".' },
-      { id:'s6', title:'Buổi 6 — Vấn đáp thực chiến (sát ngày thi)', desc:'Dùng chế độ Bốc đề thi thử, bấm giờ 10 phút viết nháp rồi trình bày thành tiếng hoàn chỉnh.' }
-    ];
-
-    function openRoadmapModal() {
-      document.getElementById('roadmap-list').innerHTML = ROADMAP.map(r => {
-        const checked = !!appState.roadmapDone[r.id];
-        return `
-          <label class="flex items-start gap-3 p-3.5 rounded-xl border border-slate-200 dark:border-slate-800 cursor-pointer hover:bg-slate-50 dark:hover:bg-slate-800/50 transition">
-            <input type="checkbox" ${checked?'checked':''} onchange="appState.roadmapDone['${r.id}']=this.checked; saveState();" class="mt-1 w-4 h-4 rounded accent-indigo-600"/>
-            <div class="${checked?'line-through opacity-60':''}">
-              <div class="font-bold text-sm">${r.title}</div>
-              <div class="text-xs text-slate-500 dark:text-slate-400 mt-0.5 leading-relaxed">${r.desc}</div>
-            </div>
-          </label>
-        `;
-      }).join('');
-      document.getElementById('roadmap-modal').classList.remove('hidden');
-    }
-    function closeRoadmapModal() {
-      document.getElementById('roadmap-modal').classList.add('hidden');
-    }
-
-    /* =========================================================================
-       8. MAIN TAB SWITCHING & INIT
-    ========================================================================= */
-    function switchMainTab(tab) {
-      appState.currentTab = tab;
-      saveState();
-
-      document.querySelectorAll('.tab-panel').forEach(p => p.classList.add('hidden'));
-      document.getElementById(`tab-${tab}`).classList.remove('hidden');
-
-      document.querySelectorAll('.nav-btn-pc').forEach(btn => {
-        const active = btn.dataset.tab === tab;
-        btn.className = `nav-btn-pc w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-semibold transition ${
-          active ? 'bg-indigo-600 text-white shadow-sm' : 'text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800'
-        }`;
-      });
-      document.querySelectorAll('.nav-btn-mob').forEach(btn => {
-        const active = btn.dataset.tab === tab;
-        btn.className = `nav-btn-mob flex flex-col items-center py-1.5 rounded-xl text-xs font-semibold transition ${
-          active ? 'text-indigo-600 dark:text-indigo-400 bg-indigo-50/80 dark:bg-indigo-950/40' : 'text-slate-500 dark:text-slate-400'
-        }`;
-      });
-
+// ... existing code ... -->
       if (tab === 'learn') renderTOC();
+      else if (tab === 'mindmap') renderMindMap();
       else if (tab === 'sim') switchSim(appState.currentSim || 'states');
       else if (tab === 'oral') switchOralMode('cards');
       window.scrollTo({ top: 0, behavior: 'smooth' });
     }
-
-    window.onload = function() {
-      loadState();
-      updateProgressUI();
-      switchMainTab(appState.currentTab || 'learn');
-    };
-  </script>
-</body>
-</html>
+// ... existing code ... -->
